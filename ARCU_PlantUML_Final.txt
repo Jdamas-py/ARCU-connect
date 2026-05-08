@@ -1,0 +1,112 @@
+@startuml
+left to right direction
+
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontSize 10
+skinparam ArrowThickness 2
+
+' Users Section
+actor "User" as User
+rectangle "Mobile\nDesktop" as Devices #F0F0F0
+
+' Entry Point
+circle "Start/End" as Start
+
+' Database
+database "Database\nMySQL" as DB #95A5A6
+
+' Mother App
+rectangle "Mother App\nSocieTree" as Mother #FFE5E5
+
+' Login
+diamond "Login" as Login
+
+' Dashboard
+rectangle "Dashboard" as Dashboard #E8F4F8
+
+' Main ARCU Module
+rectangle "ARCU" as ARCU #6C5CE7
+
+' Organization Management Branch
+together {
+    rectangle "Organization\nManagement" as Org #DFE6E9
+    rectangle "Sign In/Out\nAttendance" as SignIn #DFE6E9
+    rectangle "View Events &\nAnnouncements" as Events #DFE6E9
+    rectangle "Profile\nSection" as Profile #DFE6E9
+    rectangle "Club\nApplication" as ClubApp #DFE6E9
+}
+
+' Computer Vision Branch (HIGHLIGHTED IN CYAN)
+together {
+    rectangle "COMPUTER VISION\nAI SCREENING" as CV #00D4FF
+    rectangle "Photo/Video\nUpload" as Upload #00D4FF
+    rectangle "Height & Weight\nDetection" as Detect #00D4FF
+    rectangle "Automated\nScreening" as Screen #00D4FF
+    rectangle "Instant\nResults" as Result #00D4FF
+}
+
+' Data Analytics Branch
+together {
+    rectangle "Data\nAnalytics" as Analytics #DFE6E9
+    rectangle "Applicant\nStatistics" as Stats #DFE6E9
+    rectangle "Club\nMetrics" as Metrics #DFE6E9
+    rectangle "Screening\nAnalytics" as SAnalytics #DFE6E9
+    rectangle "Support/Chat" as Support #DFE6E9
+    rectangle "FAQ" as FAQ #DFE6E9
+}
+
+' Admin Section
+actor "Admin" as Admin
+together {
+    rectangle "Organization\nManagement" as AdminOrg #FFE5E5
+    rectangle "Manage\nEvents" as AdminEvent #FFE5E5
+    rectangle "Set Club\nRequirements" as AdminClub #FFE5E5
+    rectangle "Review\nApplicants" as AdminReview #FFE5E5
+}
+
+' Main Flow
+User --> Devices
+Devices --> Start
+Start --> Login
+DB --> Login
+DB --> Mother
+Mother --> Dashboard
+Login --> Dashboard
+Dashboard --> ARCU
+
+' ARCU to Main Branches
+ARCU --> Org
+ARCU --> CV
+ARCU --> Analytics
+
+' Organization Management Flow
+Org --> SignIn
+SignIn --> Events
+Events --> Profile
+Profile --> ClubApp
+
+' Computer Vision Flow (THICK ARROWS - MAIN FEATURE)
+ClubApp ===> Upload : submit
+CV ===> Upload
+Upload ===> Detect : analyze
+Detect ===> Screen : evaluate
+Screen ===> Result : instant
+CV ===> DB : store
+
+' Data Analytics Flow
+Analytics --> Stats
+Stats --> Metrics
+Metrics --> SAnalytics
+SAnalytics --> Support
+Support --> FAQ
+Analytics --> DB
+
+' Admin Flow
+Admin --> AdminOrg
+Admin --> DB
+AdminOrg --> AdminEvent
+AdminEvent --> AdminClub
+AdminClub --> AdminReview
+
+@enduml

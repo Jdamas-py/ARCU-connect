@@ -1,0 +1,105 @@
+@startuml
+
+!define CVCOLOR #00D4FF
+!define MAINCOLOR #6C5CE7
+!define SUBCOLOR #E8F4F8
+!define DBCOLOR #95A5A6
+
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontSize 10
+
+' Users
+actor "User\n(Mobile/Desktop)" as User
+circle Start
+actor Admin
+
+' Database
+database "Database\nMySQL" as DB DBCOLOR
+
+' Mother App
+rectangle "Mother App\nSocieTree" as Mother #FFE5E5
+
+' Login
+diamond Login
+
+' Dashboard
+rectangle Dashboard #F0F0F0
+
+' Main ARCU
+rectangle "ARCU\nMain Module" as ARCU MAINCOLOR
+
+' Organization Management
+rectangle "Organization\nManagement" as Org SUBCOLOR
+rectangle "Sign In/Out\nAttendance" as SignIn SUBCOLOR
+rectangle "View Events &\nAnnouncements" as Events SUBCOLOR
+rectangle "Profile" as Profile SUBCOLOR
+rectangle "Club\nApplication" as ClubApp SUBCOLOR
+
+' Computer Vision (HIGHLIGHTED)
+rectangle "COMPUTER VISION\nAI SCREENING" as CV CVCOLOR
+rectangle "Photo/Video\nUpload" as Upload CVCOLOR
+rectangle "Height & Weight\nDetection" as Detect CVCOLOR
+rectangle "Automated\nScreening" as Screen CVCOLOR
+rectangle "Instant\nResults" as Result CVCOLOR
+
+' Data Analytics
+rectangle "Data\nAnalytics" as Analytics SUBCOLOR
+rectangle "Applicant\nStatistics" as Stats SUBCOLOR
+rectangle "Club\nMetrics" as Metrics SUBCOLOR
+rectangle "Screening\nAnalytics" as SAnalytics SUBCOLOR
+
+' Support
+rectangle "Support" as Support SUBCOLOR
+rectangle "FAQ" as FAQ SUBCOLOR
+
+' Admin Panel
+rectangle "Admin\nOrganization Mgmt" as AdminOrg #FFE5E5
+rectangle "Manage\nEvents" as AdminEvent #FFE5E5
+rectangle "Set Club\nRequirements" as AdminClub #FFE5E5
+rectangle "Review\nApplicants" as AdminReview #FFE5E5
+
+' Main User Flow
+User --> Start
+Start --> Login
+DB --> Login
+DB --> Mother
+Mother --> Dashboard
+Login --> Dashboard
+Dashboard --> ARCU
+
+' ARCU Branches
+ARCU --> Org
+ARCU --> CV
+ARCU --> Analytics
+
+' Organization Branch
+Org --> SignIn
+Org --> Events
+Org --> Profile
+Org --> ClubApp
+
+' Computer Vision Branch (THICK)
+ClubApp ==> Upload : submit photo
+CV ==> Upload
+Upload ==> Detect : analyze
+Detect ==> Screen : evaluate
+Screen ==> Result : instant feedback
+CV ==> DB : store data
+
+' Analytics Branch
+Analytics --> Stats
+Analytics --> Metrics
+Analytics --> SAnalytics
+SAnalytics --> Support
+Support --> FAQ
+Analytics --> DB
+
+' Admin Branch
+Admin --> AdminOrg
+AdminOrg --> AdminEvent
+AdminEvent --> AdminClub
+AdminClub --> AdminReview
+Admin --> DB : manage
+
+@enduml

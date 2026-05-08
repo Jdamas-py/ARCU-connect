@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARCU Admin – Clubs</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <img src="../assets/images/ARCU.png" alt="ARCU" onerror="this.style.display='none'" />
+      <span>ARCU Admin</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="nav-item"><span class="icon">📊</span> Dashboard</a>
+      <a href="applications.html" class="nav-item"><span class="icon">📋</span> Applications</a>
+      <a href="clubs.html" class="nav-item active"><span class="icon">🎭</span> Clubs</a>
+      <a href="users.html" class="nav-item"><span class="icon">👥</span> Users</a>
+      <a href="announcements.html" class="nav-item"><span class="icon">📢</span> Announcements</a>
+      <a href="events.html" class="nav-item"><span class="icon">📅</span> Events</a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn" id="logoutBtn" style="width:100%;color:white;border:1.5px solid rgba(255,255,255,.4);background:transparent;">🚪 Logout</button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar">
+      <h2>Clubs</h2>
+      <button class="btn btn-primary" id="addClubBtn">+ Add Club</button>
+    </div>
+    <div class="page-content">
+      <div class="table-card">
+        <div id="clubsList"><div class="loading"><div class="spinner"></div>Loading…</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Club Modal -->
+<div class="modal-overlay" id="clubModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Add Club</h3>
+      <button class="modal-close" id="closeModal">✕</button>
+    </div>
+    <div class="form-group"><label>Club Name</label><input type="text" id="clubName" /></div>
+    <div class="form-group"><label>Type</label>
+      <select id="clubType">
+        <option value="fashion">Fashion (Fashion Icon)</option>
+        <option value="dance">Dance (LGDC)</option>
+        <option value="vocal">Vocal (G-Cleff)</option>
+        <option value="music">Music (Himig Malaya)</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Description</label><textarea id="clubDesc" rows="3"></textarea></div>
+    <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px;">
+      <button class="btn btn-outline" id="cancelModal">Cancel</button>
+      <button class="btn btn-primary" id="saveClub">Save</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script type="module">
+  import { requireAuth, logout } from "./js/auth.js";
+  import { db } from "./js/firebase-config.js";
+  import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc }
+    from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+  import { sendPushToAllStudents } from "./js/onesignal.js";
+
+  let editingId = null;
+
+  function showToast(msg, color = "#2D3748") {
+    const t = document.getElementById("toast");
+    t.textContent = msg; t.style.background = color;
+    t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 3000);
+  }
+
+  async function loadClubs() {
+    const snap = await getDocs(collection(db, "clubs"));
+    const list = document.getElementById("clubsList");
+    if (snap.empty) {
+      list.innerHTML = '<div class="empty-state"><div class="empty-icon">🎭</div><p>No clubs yet</p></div>';
+      return;
+    }
+    const rows = snap.docs.map(d => {
+      const c = d.data();
+      return `<tr>
+        <td><strong>${c.name || "–"}</strong></td>
+        <td>${c.clubType || "–"}</td>
+        <td>${c.description || "–"}</td>
+        <td>${c.memberCount || 0}</td>
+        <td style="display:flex;gap:6px;">
+          <button class="btn btn-outline" style="padding:6px 12px;font-size:12px;" onclick="editClub('${d.id}','${c.name}','${c.clubType}','${c.description}')">✏️ Edit</button>
+          <button class="btn btn-danger" style="padding:6px 12px;font-size:12px;" onclick="deleteClub('${d.id}')">🗑️ Delete</button>
+        </td>
+      </tr>`;
+    }).join("");
+    list.innerHTML = `<table><thead><tr><th>Name</th><th>Type</th><th>Description</th><th>Members</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+
+  window.editClub = (id, name, type, desc) => {
+    editingId = id;
+    document.getElementById("modalTitle").textContent = "Edit Club";
+    document.getElementById("clubName").value = name;
+    document.getElementById("clubType").value = type;
+    document.getElementById("clubDesc").value = desc;
+    document.getElementById("clubModal").classList.add("open");
+  };
+
+  window.deleteClub = async (id) => {
+    if (!confirm("Delete this club?")) return;
+    await deleteDoc(doc(db, "clubs", id));
+    showToast("Club deleted", "#E53E3E");
+    loadClubs();
+  };
+
+  document.getElementById("addClubBtn").addEventListener("click", () => {
+    editingId = null;
+    document.getElementById("modalTitle").textContent = "Add Club";
+    document.getElementById("clubName").value = "";
+    document.getElementById("clubType").value = "fashion";
+    document.getElementById("clubDesc").value = "";
+    document.getElementById("clubModal").classList.add("open");
+  });
+
+  document.getElementById("closeModal").addEventListener("click", () => document.getElementById("clubModal").classList.remove("open"));
+  document.getElementById("cancelModal").addEventListener("click", () => document.getElementById("clubModal").classList.remove("open"));
+
+  document.getElementById("saveClub").addEventListener("click", async () => {
+    const name = document.getElementById("clubName").value.trim();
+    const type = document.getElementById("clubType").value;
+    const desc = document.getElementById("clubDesc").value.trim();
+    if (!name) { showToast("Club name is required", "#E53E3E"); return; }
+    try {
+      if (editingId) {
+        await updateDoc(doc(db, "clubs", editingId), { name, clubType: type, description: desc });
+        showToast("Club updated", "#38A169");
+      } else {
+        await addDoc(collection(db, "clubs"), { name, clubType: type, description: desc, memberCount: 0 });
+        // Notify all students about the new club
+        await sendPushToAllStudents(
+          `🎭 New Club: ${name}`,
+          `${desc ? desc.substring(0, 80) : 'A new club is now open for applications!'}`
+        );
+        showToast("Club added & students notified!", "#38A169");
+      }
+      document.getElementById("clubModal").classList.remove("open");
+      loadClubs();
+    } catch (e) { showToast("Error: " + e.message, "#E53E3E"); }
+  });
+
+  requireAuth(() => loadClubs());
+  document.getElementById("logoutBtn").addEventListener("click", logout);
+</script>
+</body>
+</html>

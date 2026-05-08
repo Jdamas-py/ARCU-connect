@@ -1,111 +1,96 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class ApiService {
-  // IMPORTANT: Replace this with your actual server URL
-  // Using your computer's IP address so phone can connect
-  // When uploaded to server, change to: 'http://103.125.219.236/backend_examples/api'
-  static const String baseUrl = 'http://192.168.101.10/backend_examples/api';
+  static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   
   // Get all events
-  static Future<List<dynamic>> getEvents() async {
+  static Future<List<dynamic>> getEvents({String? status}) async {
     try {
-      final response = await http.get(
-        Uri.parse('$baseUrl/events.php?t=${DateTime.now().millisecondsSinceEpoch}'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Cache-Control': 'no-cache',
-        },
-      );
+      Query query = _firestore.collection('events');
       
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        if (data['success'] == true) {
-          return data['data'];
-        } else {
-          throw Exception('Failed to load events');
-        }
-      } else {
-        throw Exception('Server error: ${response.statusCode}');
+      if (status != null && status != 'all') {
+        query = query.where('status', isEqualTo: status);
       }
+      
+      final snapshot = await query.get();
+      return snapshot.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        data['id'] = doc.id;
+        return data;
+      }).toList();
     } catch (e) {
       print('Error fetching events: $e');
-      throw Exception('Error: $e');
+      return []; // Return empty list instead of throwing
     }
   }
   
   // Get all clubs
   static Future<List<dynamic>> getClubs() async {
     try {
-      final response = await http.get(
-        Uri.parse('$baseUrl/clubs.php?t=${DateTime.now().millisecondsSinceEpoch}'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Cache-Control': 'no-cache',
-        },
-      );
-      
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        if (data['success'] == true) {
-          return data['data'];
-        } else {
-          throw Exception('Failed to load clubs');
-        }
-      } else {
-        throw Exception('Server error: ${response.statusCode}');
-      }
+      final snapshot = await _firestore.collection('clubs').get();
+      return snapshot.docs.map((doc) {
+        final data = doc.data();
+        data['id'] = doc.id;
+        // Map Firebase fields to expected format
+        return {
+          'id': doc.id,
+          'name': data['name'] ?? '',
+          'club_type': data['clubType'] ?? '',
+          'description': data['description'] ?? '',
+          'image_url': data['imageUrl'] ?? '',
+          'members_count': data['memberCount'] ?? 0,
+          'requirements': data['requirements'] ?? {},
+        };
+      }).toList();
     } catch (e) {
       print('Error fetching clubs: $e');
-      throw Exception('Error: $e');
+      return []; // Return empty list instead of throwing
     }
   }
   
   // Get all announcements
-  static Future<List<dynamic>> getAnnouncements() async {
+  static Future<List<dynamic>> getAnnouncements({String? club}) async {
     try {
-      final response = await http.get(
-        Uri.parse('$baseUrl/announcements.php?t=${DateTime.now().millisecondsSinceEpoch}'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Cache-Control': 'no-cache',
-        },
-      );
+      Query query = _firestore.collection('announcements');
       
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        if (data['success'] == true) {
-          return data['data'];
-        } else {
-          throw Exception('Failed to load announcements');
-        }
-      } else {
-        throw Exception('Server error: ${response.statusCode}');
+      if (club != null && club != 'all') {
+        query = query.where('clubId', isEqualTo: club);
       }
+      
+      query = query.orderBy('createdAt', descending: true);
+      
+      final snapshot = await query.get();
+      return snapshot.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        data['id'] = doc.id;
+        // Map to expected format
+        return {
+          'id': doc.id,
+          'title': data['title'] ?? '',
+          'body': data['content'] ?? '',
+          'club': data['clubName'] ?? '',
+          'clubId': data['clubId'] ?? '',
+          'priority': data['priority'] ?? 'normal',
+          'created_at': data['createdAt']?.toDate().toString() ?? '',
+        };
+      }).toList();
     } catch (e) {
       print('Error fetching announcements: $e');
-      throw Exception('Error: $e');
+      return []; // Return empty list instead of throwing
     }
   }
   
   // Submit feedback
   static Future<bool> submitFeedback(String name, String email, String message) async {
     try {
-      final response = await http.post(
-        Uri.parse('$baseUrl/feedback.php'),
-        headers: {'Content-Type': 'application/json'},
-        body: json.encode({
-          'name': name,
-          'email': email,
-          'message': message,
-        }),
-      );
-      
-      if (response.statusCode == 201) {
-        final data = json.decode(response.body);
-        return data['success'] == true;
-      }
-      return false;
+      await _firestore.collection('feedback').add({
+        'name': name,
+        'email': email,
+        'message': message,
+        'createdAt': FieldValue.serverTimestamp(),
+        'status': 'pending',
+      });
+      return true;
     } catch (e) {
       print('Error submitting feedback: $e');
       return false;
@@ -115,128 +100,133 @@ class ApiService {
   // Get messages for a user
   static Future<Map<String, dynamic>> getMessages(String userId) async {
     try {
-      final response = await http.get(
-        Uri.parse('$baseUrl/messages.php?user_id=$userId'),
-        headers: {'Content-Type': 'application/json'},
-      );
+      final snapshot = await _firestore
+          .collection('messages')
+          .where('userId', isEqualTo: userId)
+          .orderBy('createdAt', descending: true)
+          .get();
       
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        if (data['success'] == true) {
-          return {
-            'messages': data['data'],
-            'unread_count': data['unread_count'],
-          };
-        } else {
-          throw Exception('Failed to load messages');
-        }
-      } else {
-        throw Exception('Server error: ${response.statusCode}');
-      }
+      final messages = snapshot.docs.map((doc) {
+        final data = doc.data();
+        data['id'] = doc.id;
+        return data;
+      }).toList();
+      
+      final unreadCount = messages.where((m) => m['isRead'] == false).length;
+      
+      return {
+        'messages': messages,
+        'unread_count': unreadCount,
+      };
     } catch (e) {
       print('Error fetching messages: $e');
-      throw Exception('Error: $e');
+      return {
+        'messages': [],
+        'unread_count': 0,
+      };
     }
   }
   
   // Mark message as read
-  static Future<bool> markMessageAsRead(int messageId) async {
+  static Future<bool> markMessageAsRead(int messageId, String userId) async {
     try {
-      final response = await http.put(
-        Uri.parse('$baseUrl/messages.php'),
-        headers: {'Content-Type': 'application/json'},
-        body: json.encode({
-          'message_id': messageId,
-        }),
-      );
-      
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        return data['success'] == true;
-      }
-      return false;
+      await _firestore.collection('messages').doc(messageId.toString()).update({
+        'isRead': true,
+        'readAt': FieldValue.serverTimestamp(),
+      });
+      return true;
     } catch (e) {
       print('Error marking message as read: $e');
       return false;
     }
   }
   
-  // Delete message
-  static Future<bool> deleteMessage(int messageId) async {
-    try {
-      final response = await http.delete(
-        Uri.parse('$baseUrl/messages.php'),
-        headers: {'Content-Type': 'application/json'},
-        body: json.encode({
-          'message_id': messageId,
-        }),
-      );
-      
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        return data['success'] == true;
-      }
-      return false;
-    } catch (e) {
-      print('Error deleting message: $e');
-      return false;
-    }
-  }
-  
   // Submit club application
-  static Future<bool> submitClubApplication({
+  static Future<Map<String, dynamic>> submitClubApplication({
     required String userId,
     required int clubId,
     required String fullName,
     required String email,
     String? phone,
     String? reason,
+    String? videoUrl,
   }) async {
     try {
-      final response = await http.post(
-        Uri.parse('$baseUrl/club_applications.php'),
-        headers: {'Content-Type': 'application/json'},
-        body: json.encode({
-          'user_id': userId,
-          'club_id': clubId,
-          'full_name': fullName,
-          'email': email,
-          'phone': phone,
-          'reason': reason,
-        }),
-      );
+      // Check if user already applied
+      final existing = await _firestore
+          .collection('applications')
+          .where('userId', isEqualTo: userId)
+          .where('clubId', isEqualTo: clubId.toString())
+          .get();
       
-      if (response.statusCode == 201) {
-        final data = json.decode(response.body);
-        return data['success'] == true;
+      if (existing.docs.isNotEmpty) {
+        final status = existing.docs.first.data()['status'];
+        return {
+          'success': false,
+          'message': 'You already have an application for this club',
+          'existing_status': status,
+        };
       }
-      return false;
+      
+      // Create new application
+      await _firestore.collection('applications').add({
+        'userId': userId,
+        'clubId': clubId.toString(),
+        'fullName': fullName,
+        'email': email,
+        'phone': phone ?? '',
+        'reason': reason ?? '',
+        'videoUrl': videoUrl ?? '',
+        'status': 'pending',
+        'submittedAt': FieldValue.serverTimestamp(),
+      });
+      
+      return {
+        'success': true,
+        'message': 'Application submitted successfully',
+        'existing_status': null,
+      };
     } catch (e) {
       print('Error submitting application: $e');
-      return false;
+      return {
+        'success': false,
+        'message': 'Error: $e',
+      };
     }
   }
   
   // Get user's club applications
   static Future<List<dynamic>> getClubApplications(String userId) async {
     try {
-      final response = await http.get(
-        Uri.parse('$baseUrl/club_applications.php?user_id=$userId'),
-        headers: {'Content-Type': 'application/json'},
-      );
+      final snapshot = await _firestore
+          .collection('applications')
+          .where('userId', isEqualTo: userId)
+          .orderBy('submittedAt', descending: true)
+          .get();
       
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        if (data['success'] == true) {
-          return data['data'];
-        } else {
-          throw Exception('Failed to load applications');
-        }
-      } else {
-        throw Exception('Server error: ${response.statusCode}');
-      }
+      return snapshot.docs.map((doc) {
+        final data = doc.data();
+        data['id'] = doc.id;
+        return data;
+      }).toList();
     } catch (e) {
       print('Error fetching applications: $e');
+      return [];
+    }
+  }
+  
+  // Get student profile from Firestore
+  static Future<Map<String, dynamic>> getStudentProfile(String studentId) async {
+    try {
+      final doc = await _firestore.collection('users').doc(studentId).get();
+      
+      if (doc.exists) {
+        return doc.data() ?? {};
+      } else {
+        throw Exception('Profile not found');
+      }
+    } catch (e) {
+      print('Error fetching profile: $e');
       throw Exception('Error: $e');
     }
   }

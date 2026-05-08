@@ -1,0 +1,210 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+
+% Header setup
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% Title formatting
+\titleformat{\section}{\large\bfseries\color{blue}}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+
+% Line spacing
+\onehalfspacing
+
+\begin{document}
+
+% Header with university info
+\begin{center}
+\textbf{REPUBLIC OF THE PHILIPPINES}\\
+\textbf{UNIVERSITY OF SCIENCE AND TECHNOLOGY OF SOUTHERN PHILIPPINES}\\
+\textbf{Department of Information Technology}\\
+P-6, Mobol, Oroquieta City, Misamis Occidental 7207\\
+Email Address: ustporoquieta.bsit@ustp.edu.ph\\
+\vspace{0.5cm}
+\rule{\textwidth}{1pt}
+\end{center}
+
+\vspace{1cm}
+
+% Title Section
+\section*{\centering TITLE}
+\begin{center}
+\textbf{\Large ARCU: ARTS AND CULTURE UNION MOBILE APPLICATION WITH CENTRALIZED DATABASE MANAGEMENT}
+\end{center}
+
+\vspace{0.5cm}
+
+% Background of the Study
+\section{Background of the Study}
+
+The Arts and Culture Union (ARCU) at the University of Science and Technology of Southern Philippines plays a vital role in promoting artistic expression and cultural activities among students. However, the organization faces significant challenges in managing its operations, member communications, and event coordination due to reliance on traditional manual processes and fragmented communication channels.
+
+Currently, ARCU utilizes conventional methods for managing club memberships, event announcements, and student applications. These processes involve paper-based forms, email communications, and manual record-keeping, which often result in delayed responses, lost applications, and inefficient information dissemination. Students frequently miss important announcements about cultural events, club activities, and membership opportunities due to the lack of a centralized communication platform.
+
+The existing technology landscape for student organization management in the university primarily consists of basic websites and social media pages that provide limited functionality for interactive engagement and systematic data management. These platforms lack features for membership application tracking, event management, and real-time communication between administrators and students.
+
+The proposed ARCU mobile application addresses these limitations by implementing a comprehensive digital solution that centralizes all organization-related activities. The system leverages modern mobile development technologies including Flutter for cross-platform compatibility, PHP for robust backend services, and MySQL for reliable data management hosted on a centralized server.
+
+The advantages of this proposed technology over existing methods include: streamlined membership application processes, real-time event and announcement notifications, centralized data management for better organization, improved accessibility through mobile platform, and enhanced communication channels between ARCU administrators and students.
+
+% Statement of the Problem
+\section{Statement of the Problem}
+
+The study aims to address the following problems in ARCU organization management:
+
+\begin{enumerate}
+    \item \textbf{Manual Membership Application Process:} Students must submit physical forms for club membership applications, leading to processing delays and potential loss of documents.
+    
+    \item \textbf{Inefficient Communication Channels:} ARCU relies on social media posts and bulletin boards for announcements, resulting in many students missing important information about events and activities.
+    
+    \item \textbf{Limited Event Management Capabilities:} Current methods for promoting and managing cultural events lack systematic organization and real-time updates for participants.
+    
+    \item \textbf{Lack of Application Tracking System:} Students cannot monitor the status of their membership applications, leading to uncertainty and repeated inquiries.
+    
+    \item \textbf{Administrative Burden:} ARCU officers spend excessive time on manual data entry, record-keeping, and responding to routine inquiries that could be automated.
+    
+    \item \textbf{Poor Student Engagement:} The absence of an interactive platform limits student participation and reduces overall engagement with ARCU activities.
+\end{enumerate}
+
+% Comparison of Related Systems
+\section{Comparison of Related Systems}
+
+\begin{longtable}{|p{3cm}|p{2.5cm}|p{2.5cm}|p{2.5cm}|p{2.5cm}|p{2cm}|}
+\hline
+\textbf{TITLE} & \textbf{Mobile App} & \textbf{Membership Management} & \textbf{Event Management} & \textbf{Real-time Notifications} & \textbf{Application Tracking} \\
+\hline
+\endhead
+
+Campus Connect (2020) & Web Only & Manual & Basic & No & No \\
+\hline
+
+Student Org Manager (2021) & Yes & Yes & Limited & No & Basic \\
+\hline
+
+Club Hub System (2022) & No & Yes & Yes & Limited & No \\
+\hline
+
+University Groups App (2023) & Yes & Basic & Yes & Yes & No \\
+\hline
+
+Arts Society Platform (2023) & Limited & Yes & No & No & Yes \\
+\hline
+
+\textbf{ARCU App (Proposed)} & \textbf{Yes} & \textbf{Automated} & \textbf{Comprehensive} & \textbf{Yes} & \textbf{Yes} \\
+\hline
+
+\end{longtable}
+
+\begin{longtable}{|p{3cm}|p{2.5cm}|p{2.5cm}|p{2.5cm}|p{2.5cm}|p{2cm}|}
+\hline
+\textbf{TITLE} & \textbf{Admin Dashboard} & \textbf{Dark Mode} & \textbf{Search Function} & \textbf{Feedback System} & \textbf{Cross-Platform} \\
+\hline
+\endhead
+
+Campus Connect (2020) & Basic & No & No & No & No \\
+\hline
+
+Student Org Manager (2021) & Yes & No & Limited & Yes & No \\
+\hline
+
+Club Hub System (2022) & Yes & No & Yes & No & No \\
+\hline
+
+University Groups App (2023) & Limited & Yes & Yes & Limited & Yes \\
+\hline
+
+Arts Society Platform (2023) & No & No & No & Yes & No \\
+\hline
+
+\textbf{ARCU App (Proposed)} & \textbf{Yes} & \textbf{Yes} & \textbf{Yes} & \textbf{Yes} & \textbf{Yes} \\
+\hline
+
+\end{longtable}
+
+% Proposed Solution
+\section{Proposed Solution}
+
+\subsection{Process Overview}
+
+The Societree system addresses the identified problems through a comprehensive three-tier architecture approach:
+
+\begin{enumerate}
+    \item \textbf{Centralized Authentication Layer:} Implements a unified login system that allows students to access multiple organization modules through a single account, eliminating the need for multiple registrations.
+    
+    \item \textbf{Modular Organization Framework:} Each organization (ARCU, Engineering Society, etc.) operates as an independent module within the centralized system, maintaining unique functionalities while sharing common infrastructure.
+    
+    \item \textbf{Distributed Database Management:} Utilizes a distributed database architecture to ensure data consistency, improve performance, and provide scalability for future organizational additions.
+\end{enumerate}
+
+\subsection{System Architecture}
+
+The proposed system architecture consists of the following components:
+
+\begin{itemize}
+    \item \textbf{Frontend Layer:} Flutter-based mobile application providing cross-platform compatibility for Android and iOS devices
+    \item \textbf{Backend Services:} PHP-based REST API services handling business logic, authentication, and data processing
+    \item \textbf{Database Layer:} MySQL distributed database system with organization-specific schemas and shared authentication tables
+    \item \textbf{Integration Layer:} Standardized API endpoints enabling seamless communication between different organizational modules
+\end{itemize}
+
+\subsection{Technologies Implementation}
+
+\begin{enumerate}
+    \item \textbf{Flutter Framework:} 
+    \begin{itemize}
+        \item Cross-platform mobile development
+        \item Native performance on both Android and iOS
+        \item Single codebase maintenance
+        \item Rich UI components for enhanced user experience
+    \end{itemize}
+    
+    \item \textbf{PHP Backend Services:}
+    \begin{itemize}
+        \item RESTful API development
+        \item Server-side business logic processing
+        \item Database connectivity and management
+        \item Authentication and authorization handling
+    \end{itemize}
+    
+    \item \textbf{MySQL Distributed Database:}
+    \begin{itemize}
+        \item Horizontal and vertical data partitioning
+        \item Replication for data redundancy
+        \item Load balancing for improved performance
+        \item ACID compliance for data integrity
+    \end{itemize}
+    
+    \item \textbf{Additional Technologies:}
+    \begin{itemize}
+        \item JSON for data interchange
+        \item HTTP/HTTPS for secure communication
+        \item Git for version control
+        \item Docker for containerization (future implementation)
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Expected Outcomes}
+
+The implementation of Societree is expected to deliver:
+
+\begin{itemize}
+    \item 70\% reduction in administrative overhead for organization management
+    \item 50\% increase in student engagement across university organizations
+    \item Unified data management system with real-time analytics capabilities
+    \item Scalable architecture supporting unlimited organizational modules
+    \item Enhanced security through centralized authentication and access control
+\end{itemize}
+
+\end{document}

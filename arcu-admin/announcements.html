@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARCU Admin – Announcements</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <img src="../assets/images/ARCU.png" alt="ARCU" onerror="this.style.display='none'" />
+      <span>ARCU Admin</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="nav-item"><span class="icon">📊</span> Dashboard</a>
+      <a href="applications.html" class="nav-item"><span class="icon">📋</span> Applications</a>
+      <a href="clubs.html" class="nav-item"><span class="icon">🎭</span> Clubs</a>
+      <a href="users.html" class="nav-item"><span class="icon">👥</span> Users</a>
+      <a href="announcements.html" class="nav-item active"><span class="icon">📢</span> Announcements</a>
+      <a href="events.html" class="nav-item"><span class="icon">📅</span> Events</a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn" id="logoutBtn" style="width:100%;color:white;border:1.5px solid rgba(255,255,255,.4);background:transparent;">🚪 Logout</button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar">
+      <h2>Announcements</h2>
+      <button class="btn btn-primary" id="addBtn">+ New Announcement</button>
+    </div>
+    <div class="page-content">
+      <div class="table-card">
+        <div id="annList"><div class="loading"><div class="spinner"></div>Loading…</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="annModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">New Announcement</h3>
+      <button class="modal-close" id="closeModal">✕</button>
+    </div>
+    <div class="form-group"><label>Title</label><input type="text" id="annTitle" /></div>
+    <div class="form-group"><label>Content</label><textarea id="annContent" rows="4"></textarea></div>
+    <div class="form-group"><label>Club Name</label><input type="text" id="annClub" placeholder="e.g. Fashion Icon" /></div>
+    <div class="form-group"><label>Priority</label>
+      <select id="annPriority"><option value="normal">Normal</option><option value="high">High (Urgent)</option></select>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px;">
+      <button class="btn btn-outline" id="cancelModal">Cancel</button>
+      <button class="btn btn-primary" id="saveAnn">Post</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script type="module">
+  import { requireAuth, logout } from "./js/auth.js";
+  import { db } from "./js/firebase-config.js";
+  import { collection, getDocs, addDoc, deleteDoc, doc, serverTimestamp, orderBy, query }
+    from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+  import { sendPushToAllStudents } from "./js/onesignal.js";
+
+  function showToast(msg, color = "#2D3748") {
+    const t = document.getElementById("toast");
+    t.textContent = msg; t.style.background = color;
+    t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 3000);
+  }
+
+  async function loadAnnouncements() {
+    const snap = await getDocs(query(collection(db, "announcements"), orderBy("createdAt", "desc")));
+    const list = document.getElementById("annList");
+    if (snap.empty) {
+      list.innerHTML = '<div class="empty-state"><div class="empty-icon">📢</div><p>No announcements yet</p></div>';
+      return;
+    }
+    const rows = snap.docs.map(d => {
+      const a = d.data();
+      const isHigh = a.priority === "high";
+      return `<tr>
+        <td><strong>${a.title || "–"}</strong></td>
+        <td>${a.clubName || "–"}</td>
+        <td style="max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${a.content || "–"}</td>
+        <td>${isHigh ? '<span class="badge" style="background:#F8D7DA;color:#721C24;">URGENT</span>' : '<span class="badge" style="background:#D4EDDA;color:#155724;">Normal</span>'}</td>
+        <td><button class="btn btn-danger" style="padding:6px 12px;font-size:12px;" onclick="deleteAnn('${d.id}')">🗑️ Delete</button></td>
+      </tr>`;
+    }).join("");
+    list.innerHTML = `<table><thead><tr><th>Title</th><th>Club</th><th>Content</th><th>Priority</th><th>Action</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+
+  window.deleteAnn = async (id) => {
+    if (!confirm("Delete this announcement?")) return;
+    await deleteDoc(doc(db, "announcements", id));
+    showToast("Deleted", "#E53E3E");
+    loadAnnouncements();
+  };
+
+  document.getElementById("addBtn").addEventListener("click", () => {
+    document.getElementById("annTitle").value = "";
+    document.getElementById("annContent").value = "";
+    document.getElementById("annClub").value = "";
+    document.getElementById("annPriority").value = "normal";
+    document.getElementById("annModal").classList.add("open");
+  });
+
+  document.getElementById("closeModal").addEventListener("click", () => document.getElementById("annModal").classList.remove("open"));
+  document.getElementById("cancelModal").addEventListener("click", () => document.getElementById("annModal").classList.remove("open"));
+
+  document.getElementById("saveAnn").addEventListener("click", async () => {
+    const title = document.getElementById("annTitle").value.trim();
+    const content = document.getElementById("annContent").value.trim();
+    const clubName = document.getElementById("annClub").value.trim();
+    const priority = document.getElementById("annPriority").value;
+    if (!title || !content) { showToast("Title and content are required", "#E53E3E"); return; }
+    try {
+      await addDoc(collection(db, "announcements"), { title, content, clubName, priority, createdAt: serverTimestamp() });
+      // Notify all students about the announcement
+      const notifTitle = priority === "high" ? `🚨 URGENT: ${title}` : `📢 ${clubName ? clubName + ': ' : ''}${title}`;
+      await sendPushToAllStudents(notifTitle, content.substring(0, 100));
+      showToast("Announcement posted & students notified!", "#38A169");
+      document.getElementById("annModal").classList.remove("open");
+      loadAnnouncements();
+    } catch (e) { showToast("Error: " + e.message, "#E53E3E"); }
+  });
+
+  requireAuth(() => loadAnnouncements());
+  document.getElementById("logoutBtn").addEventListener("click", logout);
+</script>
+</body>
+</html>

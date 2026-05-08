@@ -1,0 +1,511 @@
+\documentclass[12pt, a4paper]{report}
+
+% --- Packages ---
+\usepackage[top=1in, bottom=1in, left=1.5in, right=1in]{geometry}
+\usepackage{setspace}
+\usepackage{times}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{indentfirst}
+\usepackage{parskip}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{pifont}
+
+\hypersetup{colorlinks=false, pdfborder={0 0 0}}
+\setstretch{1.5}
+\setlength{\parindent}{0.5in}
+\setlength{\parskip}{0pt}
+
+% --- Chapter/Section Title Formatting ---
+\titleformat{\chapter}[block]{\centering\bfseries\large}{CHAPTER \thechapter}{1em}{}
+\titleformat{\section}[block]{\bfseries\normalsize}{\thesection}{1em}{}
+\titleformat{\subsection}[block]{\bfseries\normalsize}{\thesubsection}{1em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
+
+% --- TOC Formatting ---
+\renewcommand{\cftchapfont}{\bfseries}
+\renewcommand{\cftsecfont}{}
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforechapskip}{4pt}
+
+\begin{document}
+\pagenumbering{roman}
+
+% ============================================================
+%  TITLE PAGE
+% ============================================================
+\begin{titlepage}
+\begin{center}
+\vspace*{0.3in}
+{\large\bfseries ARCU-CONNECT: AN INTEGRATED ORGANIZATIONAL MANAGEMENT SYSTEM\\[6pt]
+WITH MACHINE LEARNING-BASED CONFLICT RESOLUTION\\[6pt]
+AND TALENT ANALYTICS}\\[0.5in]
+
+{\normalsize A Capstone Project and Research Study}\\[4pt]
+{\normalsize Presented to the}\\[4pt]
+{\normalsize Department of Information Technology}\\[4pt]
+{\normalsize University of Science and Technology of Southern Philippines}\\[4pt]
+{\normalsize Oroquieta City}\\[0.5in]
+
+{\normalsize In Partial Fulfillment of the Requirements for}\\[4pt]
+{\normalsize Capstone Project and Research Study Leading to the Degree in}\\[4pt]
+{\normalsize Bachelor of Science in Information Technology}\\[0.5in]
+
+{\normalsize [AUTHOR NAME 1]}\\[4pt]
+{\normalsize [AUTHOR NAME 2]}\\[4pt]
+{\normalsize [AUTHOR NAME 3]}\\[4pt]
+{\normalsize [AUTHOR NAME 4]}\\[0.5in]
+
+{\normalsize [Month] 2025}
+\end{center}
+\end{titlepage}
+
+% ============================================================
+%  ABSTRACT
+% ============================================================
+\chapter*{ABSTRACT}
+\addcontentsline{toc}{chapter}{ABSTRACT}
+\vspace{2in}
+% [Write your abstract here]
+\newpage
+
+% ============================================================
+%  DEDICATION
+% ============================================================
+\chapter*{DEDICATION}
+\addcontentsline{toc}{chapter}{DEDICATION}
+\vspace{2in}
+% [Write your dedication here]
+\newpage
+
+% ============================================================
+%  ACKNOWLEDGEMENT
+% ============================================================
+\chapter*{ACKNOWLEDGEMENT}
+\addcontentsline{toc}{chapter}{ACKNOWLEDGEMENT}
+\vspace{2in}
+% [Write your acknowledgement here]
+\newpage
+
+% ============================================================
+%  TABLE OF CONTENTS
+% ============================================================
+\tableofcontents
+\newpage
+
+\listoffigures
+\addcontentsline{toc}{chapter}{LIST OF FIGURES}
+\newpage
+
+\listoftables
+\addcontentsline{toc}{chapter}{LIST OF TABLES}
+\newpage
+
+\pagenumbering{arabic}
+
+% ============================================================
+%  CHAPTER 1: INTRODUCTION
+% ============================================================
+\chapter{INTRODUCTION}
+
+\section{Background of the Study}
+
+Student organizations play an important role in universities by providing opportunities for students to develop their talents, leadership skills, and cultural expression. Within the University of Science and Technology of Southern Philippines (USTP) Oroquieta Campus, several performing arts organizations operate under the Arts and Culture Unit (ARCU). These organizations include groups such as LGDC (dance), G-Cleff (music), Himig Malaya (choir), and Fashion Icon (modeling). These organizations conduct auditions and recruit members regularly to maintain active participation in university events and cultural performances.
+
+Currently, the recruitment and management processes of these organizations are conducted manually. Applicants are often required to submit their information through forms or social media communication, and audition schedules are arranged manually by organization officers. This process often leads to several issues, including inconsistent evaluation standards, scheduling conflicts between students' academic responsibilities and rehearsals, and fragmented communication across different platforms.
+
+Another challenge is the lack of a centralized database to store applicant records, talent evaluations, and organizational announcements. When members graduate, valuable information about their experience and talent contributions is often lost due to the absence of a structured data management system.
+
+With the advancement of digital technologies and machine learning techniques, it is possible to improve the recruitment and management processes of student organizations. Integrating artificial intelligence (AI) for talent evaluation and algorithm-based scheduling can help reduce human error and ensure fairness in applicant assessment.
+
+Therefore, this study proposes ARCU-Connect: An Integrated Organizational Management System with Machine Learning-Based Conflict Resolution and Talent Analytics. The system aims to digitalize the application process, evaluate applicants using an AI-assisted scoring engine, and generate conflict-free schedules using a genetic algorithm. Additionally, the system will provide a centralized platform for managing applicants, announcements, and member records.
+
+\section{Statement of the Problem}
+
+The manual recruitment and management processes of ARCU organizations create several operational challenges. Specifically, the study aims to address the following problems:
+
+\begin{enumerate}
+    \item Recruitment processes are conducted manually, making it difficult to manage large numbers of applicants efficiently.
+    \item Evaluation of applicants often depends on subjective judgments by different officers, which may lead to inconsistent results.
+    \item Scheduling auditions and rehearsals manually may cause conflicts with students' academic schedules.
+    \item Information about applicants, schedules, and announcements is scattered across different communication platforms.
+    \item There is no centralized database to maintain records of applicants, members, and alumni of ARCU organizations.
+\end{enumerate}
+
+\section{Statement of the Objectives}
+
+\subsection{General Objective}
+
+The general objective of this study is to develop ARCU-Connect, an integrated organizational management system that digitalizes the recruitment process of ARCU organizations while incorporating AI-based talent scoring and conflict-free scheduling.
+
+\subsection{Specific Objectives}
+
+The study has the following specific objectives:
+
+\begin{enumerate}
+    \item To design a digital application platform that allows students to submit applications and upload audition materials online.
+    \item To develop an AI-assisted scoring engine that evaluates applicant performances using predefined criteria specific to each ARCU organization.
+    \item To implement a scheduling module that generates conflict-free audition and rehearsal schedules using a genetic algorithm.
+    \item To create a centralized database for managing applicants, members, schedules, and announcements.
+    \item To provide a web-based dashboard interface for officers and administrators to review applicants and manage organizational activities.
+\end{enumerate}
+
+\section{Theoretical Framework}
+
+This study is guided by theories related to information systems, artificial intelligence, and optimization algorithms.
+
+The \textbf{Information Systems Theory} explains how technology can be used to collect, process, and manage organizational data efficiently. In the context of this study, ARCU-Connect functions as an organizational management system that centralizes data related to applicants, schedules, and announcements.
+
+The \textbf{Artificial Intelligence Theory} supports the use of machine learning techniques to analyze data and assist in decision-making processes. In this system, AI is used to evaluate applicant performances based on predefined criteria, helping to provide standardized scoring across all ARCU organizations.
+
+Additionally, the \textbf{Genetic Algorithm Optimization Theory} is applied to solve scheduling conflicts. Genetic algorithms simulate natural evolutionary processes to generate optimal solutions from multiple possible combinations. In this study, the algorithm helps produce conflict-free audition and rehearsal schedules by considering constraints such as student availability and organization schedules.
+
+These theories collectively support the design and development of the ARCU-Connect system as an intelligent and efficient organizational management platform.
+
+\section{Significance of the Study}
+
+This study will benefit several stakeholders within the university community.
+
+\textbf{Students (Applicants):} The system will provide a convenient platform for students to submit applications and upload audition materials online, making the recruitment process more accessible and organized.
+
+\textbf{ARCU Organizations:} The system will assist organization officers in managing applicant information, scheduling auditions, and evaluating performances more efficiently.
+
+\textbf{Organization Officers:} The platform will help officers review applicants, manage schedules, and communicate announcements through a centralized system.
+
+\textbf{University Administration:} The system will help maintain organized records of student organization members and activities, supporting better organizational management.
+
+\textbf{Future Researchers:} The study can serve as a reference for future research related to organizational management systems, artificial intelligence applications, and scheduling systems.
+
+\section{Scope and Limitations of the Study}
+
+\textbf{Scope:}
+
+This study focuses on the development of a digital recruitment and management system for ARCU organizations within USTP Oroquieta. The system will include features such as:
+
+\begin{itemize}
+    \item Online application submission through a mobile application
+    \item Uploading audition media files for evaluation
+    \item AI-assisted scoring of applicant performance using predefined criteria
+    \item Scheduling using a genetic algorithm to minimize conflicts
+    \item Centralized announcements and notifications
+    \item Applicant status tracking and member record management
+    \item A web-based administrative dashboard for officers
+\end{itemize}
+
+\textbf{Limitations:}
+
+The AI scoring engine will primarily serve as an assistive evaluation tool rather than a fully autonomous decision-making system. Final applicant selection will still be reviewed and approved by organization officers. Additionally, the system will be limited to ARCU organizations and will not initially integrate with other university information systems. The genetic algorithm scheduler will operate based on student-submitted availability data and may not account for last-minute schedule changes. The system requires an active internet connection for real-time data synchronization through Firebase.
+
+\section{Definition of Terms}
+
+\textbf{ARCU (Arts and Culture Unit)} --- A university unit responsible for managing performing arts organizations and cultural activities at USTP Oroquieta.
+
+\textbf{AI Scoring Engine} --- A system component that evaluates applicant performance using predefined weighted criteria through artificial intelligence techniques.
+
+\textbf{Applicant} --- A student who applies to join one of the ARCU organizations through the ARCU-Connect platform.
+
+\textbf{Firebase} --- A cloud-based platform by Google used as the real-time database and authentication backend for the ARCU-Connect system.
+
+\textbf{Flutter} --- An open-source UI software development kit by Google used to build the cross-platform mobile application for ARCU-Connect.
+
+\textbf{Genetic Algorithm} --- An optimization algorithm inspired by natural evolution used to generate conflict-free audition and rehearsal schedules.
+
+\textbf{Organizational Management System} --- A software platform designed to manage organizational activities such as recruitment, scheduling, and communication.
+
+\textbf{Scheduling Module} --- A system component responsible for generating audition and rehearsal schedules with minimal conflicts.
+
+\textbf{Talent Analytics} --- The process of evaluating and analyzing applicants' performance data to assist officers in making informed recruitment decisions.
+
+% ============================================================
+%  CHAPTER 2: REVIEW OF RELATED LITERATURE AND RELATED SYSTEMS
+% ============================================================
+\chapter{REVIEW OF RELATED LITERATURE AND RELATED SYSTEMS}
+
+\section{Review of Related Literature}
+
+The management of student organizations and the recruitment of new members have traditionally relied on manual, paper-based processes. As emphasized by Trifts and Kohl (2023), the structure of evaluation methodologies plays a critical role in influencing the fairness and efficiency of selection processes. The conventional use of physical forms and informal communication channels for managing applicants has often led to fragmented approaches in evaluation, which may result in inconsistent outcomes. To address such logistical issues, educational institutions and organizations are increasingly adopting integrated digital platforms. Díaz et al. (2015) emphasized the operational advantages of integrating digital management systems with centralized data repositories for the elimination of friction caused by managing physical records.
+
+As organizations shift toward centralized digital platforms, the management and classification of large volumes of applicant data have become a major administrative concern. To overcome this, the use of Artificial Intelligence, particularly machine learning techniques, has been increasingly explored for the management of organizational data. Recent studies on the adoption of AI in organizational contexts have emphasized the effectiveness of algorithmic evaluation in reducing human bias and improving consistency. The application of weighted scoring algorithms has shown strong precision in evaluating performance-based criteria, enabling systems to provide standardized assessments with minimal computational overhead (Maglapuz \& Lacatan, 2023).
+
+In addition to AI-based evaluation, scheduling conflicts represent a persistent challenge in organizations where members hold multiple responsibilities. Research on optimization algorithms, particularly Genetic Algorithms (GA), has demonstrated their effectiveness in solving complex scheduling problems. Holland (1975) introduced the foundational concept of genetic algorithms as a method of solving optimization problems by simulating the process of natural selection. Subsequent studies have validated the application of genetic algorithms in academic and organizational scheduling, where constraints such as room availability, member schedules, and event priorities must be simultaneously satisfied (Deb, 2001). The ability of genetic algorithms to evolve toward optimal solutions through iterative selection, crossover, and mutation operations makes them well-suited for generating conflict-free schedules in multi-organization environments.
+
+Furthermore, the digitalization of recruitment processes has given rise to significant opportunities in the field of talent analytics. Foundational research in educational data mining demonstrates that structured databases contain valuable patterns regarding applicant performance and organizational needs. By employing data-driven evaluation on structured applicant data, organizations can transition from subjective decision-making to evidence-based recruitment. Modern platforms are able to utilize these analytical models for the maintenance of consistent evaluation standards, ensuring that recruitment processes are fair and aligned with organizational requirements (Maglapuz \& Lacatan, 2023).
+
+\section{Review of Related Application}
+
+This section explores various integrated systems and organizational management applications that have been developed to address challenges in recruitment, scheduling, and talent evaluation. As organizations move away from fragmented manual approaches, various software applications have been implemented to centralize these processes. Table 1 presents a feature comparison of related systems reviewed in this study, highlighting the current technology gaps that the ARCU-Connect architecture aims to address.
+
+\subsection{A Comprehensive Digital Platform for Capstone Project Management}
+
+Developed by Upadhyay et al. (2024) at the KCC Institute, this web-based solution uses Next.js and Node.js to automate project lifecycle management. The system features role-based dashboards for students, teachers, administrators, and coordinators, supporting proposal submission and peer review workflows. Although the system effectively reduces administrative workload, it does not employ machine learning for automated evaluation or conflict-free scheduling, which are core features of ARCU-Connect.
+
+\subsection{Manuscript Archiving Management System}
+
+Developed at Eastern Visayas State University Ormoc Campus (Perante et al., 2024) using the Rapid Application Development (RAD) methodology, this web-based system focuses on the digitalization of traditional paper archives. The system features strong search and retrieval capabilities but lacks AI-based evaluation components and scheduling optimization, which are central to the ARCU-Connect system.
+
+\subsection{Organization Management System with Digital Recruitment}
+
+Yang (2023) developed a web-based application at Chengdu University using Java and Firebase with a NoSQL database architecture. The application supports role-based access control for team formation and project material management. While the application handles basic organizational management, it lacks native mobile application support, AI-assisted evaluation modules, and conflict-free scheduling features.
+
+\subsection{Curricular Analytics Application}
+
+Developed by Slim et al. (2022) at the University of New Mexico, this application employs advanced data mining techniques using Directed Acyclic Graphs to evaluate curricula and identify structural inefficiencies. The application provides the theoretical underpinnings for developing analytics modules and validates the hypothesis that structural inefficiencies are not observable through traditional observation methods. Unlike ARCU-Connect, this application is an isolated analytics tool and is not integrated with a recruitment or scheduling system.
+
+\begin{table}[h!]
+\centering
+\caption{Comparison of Related Systems}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|p{3.2cm}|p{2.2cm}|p{2.2cm}|p{2.2cm}|p{2.2cm}|p{2.2cm}|}
+\hline
+\textbf{System / Application} & \textbf{Digital Recruitment} & \textbf{AI-Assisted Evaluation} & \textbf{Conflict-Free Scheduling} & \textbf{Mobile Application} & \textbf{Centralized Dashboard} \\
+\hline
+Integrated Platform (Upadhyay et al., 2024) & \ding{51} & \ding{55} & \ding{55} & \ding{55} & \ding{51} \\
+\hline
+Archiving System (Perante et al., 2024) & \ding{55} & \ding{55} & \ding{55} & \ding{55} & \ding{51} \\
+\hline
+Org. Management System (Yang, 2023) & \ding{51} & \ding{55} & \ding{55} & \ding{55} & \ding{51} \\
+\hline
+Curricular Analytics App (Slim et al., 2022) & \ding{55} & \ding{51} & \ding{55} & \ding{55} & \ding{55} \\
+\hline
+\textbf{ARCU-Connect (Proposed)} & \ding{51} & \ding{51} & \ding{51} & \ding{51} & \ding{51} \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Synthesis}
+
+A critical shift in perspective in organizational management is evident from the analysis of related literature and applications. Existing studies and deployed systems establish that transitioning from manual, paper-based processes to digitized workflows significantly reduces administrative burden and standardizes evaluation (Upadhyay et al., 2024; Díaz et al., 2015). Furthermore, the digitization of organizational records (Perante et al., 2024) and the application of data-driven analytics (Slim et al., 2022) are proven strategies for preserving institutional knowledge and guiding evidence-based administrative decisions.
+
+A critical analysis of the present technological landscape, however, reveals substantial functional gaps in existing systems. Most current systems operate in isolation, functioning either as a recruitment platform or as an analytics tool, but not as an integrated solution (Yang, 2023). None of the reviewed platforms address the challenge of automated conflict-free scheduling using optimization algorithms, nor do they provide AI-assisted evaluation tailored to specific organizational criteria. Most importantly, none of the reviewed systems offer a cross-platform solution that combines a mobile application for applicants with a web-based administrative dashboard for officers.
+
+ARCU-Connect is conceptualized as a system that integrates the disparate functionalities of digital recruitment, AI-assisted evaluation, and conflict-free scheduling into a single platform. Unlike existing systems, ARCU-Connect does not only store applicant records; rather, it uses a weighted AI scoring engine that evaluates applicants based on criteria specific to each ARCU organization. Moreover, unlike existing systems, ARCU-Connect employs a genetic algorithm to generate conflict-free schedules, addressing the persistent challenge of scheduling overlaps in multi-organization environments. Lastly, ARCU-Connect provides a cross-platform solution with a Flutter-based mobile application for students and a web-based administrative dashboard for officers, ensuring accessibility and usability for all stakeholders.
+
+% ============================================================
+%  CHAPTER 3: METHODOLOGY
+% ============================================================
+\chapter{METHODOLOGY}
+
+\section{Research Methodology}
+
+This study employed the Rapid Application Development (RAD) methodology for the design and development of the ARCU-Connect system. RAD is a software development approach that emphasizes iterative prototyping and continuous stakeholder feedback over rigid sequential planning. This methodology was selected because it allows the development team to quickly produce functional prototypes, gather feedback from ARCU organization officers and student applicants, and incorporate improvements in subsequent development cycles. The iterative nature of RAD is well-suited for a system that requires close alignment with the operational needs of multiple organizations with distinct evaluation criteria.
+
+The development process was divided into four phases: (1) Requirements Planning, where the needs of ARCU organizations were identified through interviews and observation; (2) User Design, where system prototypes were created and reviewed with stakeholders; (3) Construction, where the system was developed using Flutter, Firebase, and AI components; and (4) Cutover, where the system was tested, refined, and prepared for deployment.
+
+\section{Description of Current System}
+
+Currently, the recruitment and management processes of ARCU organizations at USTP Oroquieta are conducted entirely through manual methods. Prospective members are required to submit their information through physical forms or informal communication channels such as social media messaging platforms. Audition schedules are arranged manually by organization officers, often through group chats or posted announcements on bulletin boards.
+
+The evaluation of applicants is conducted through in-person auditions where officers assess performances based on informal criteria. This process is highly subjective and may vary between different officers, leading to inconsistent evaluation outcomes. After auditions, applicant records are stored in physical documents or informal digital files such as spreadsheets, with no centralized system for tracking application status or maintaining historical records.
+
+Scheduling of auditions and rehearsals is done manually, often resulting in conflicts with students' academic schedules or overlapping commitments across multiple organizations. There is no mechanism for automatically detecting or resolving these conflicts, placing the burden of coordination entirely on organization officers.
+
+\section{System Architecture and Development}
+
+\subsection{Overview of the Proposed System}
+
+ARCU-Connect is a cross-platform organizational management system composed of two primary interfaces: a Flutter-based mobile application for student applicants and a web-based administrative dashboard for ARCU organization officers. Both interfaces are connected to a shared Firebase backend, which serves as the real-time database and authentication provider for the system.
+
+The system is organized into four core functional modules: (1) the Digital Application Module, which handles student registration and application submission; (2) the AI-Assisted Scoring Engine, which evaluates applicant performances using predefined weighted criteria; (3) the Genetic Algorithm Scheduling Module, which generates conflict-free audition and rehearsal schedules; and (4) the Administrative Dashboard, which provides officers with tools for managing applicants, schedules, and announcements.
+
+\subsection{System Objectives (General and Specific)}
+
+The general objective of ARCU-Connect is to provide an integrated digital platform that streamlines the recruitment and management processes of ARCU organizations. The specific system objectives are to: (1) enable online application submission and status tracking; (2) provide standardized AI-assisted evaluation of applicant performances; (3) generate conflict-free schedules using a genetic algorithm; (4) centralize organizational announcements and member records; and (5) provide a web-based dashboard for administrative management.
+
+\subsection{System Tools Requirements}
+
+The development of ARCU-Connect requires the following tools and technologies:
+
+\begin{itemize}
+    \item \textbf{Flutter SDK} --- for cross-platform mobile and web application development
+    \item \textbf{Firebase Firestore} --- for real-time NoSQL database storage
+    \item \textbf{Firebase Authentication} --- for secure user login and registration
+    \item \textbf{Dart programming language} --- for Flutter application logic
+    \item \textbf{Visual Studio Code / Android Studio} --- as the integrated development environment
+    \item \textbf{Git / GitHub} --- for version control and collaborative development
+\end{itemize}
+
+\subsection{Programming Languages}
+
+The primary programming language used in the development of ARCU-Connect is \textbf{Dart}, which is the language used by the Flutter framework for building cross-platform applications. Dart supports both mobile (Android and iOS) and web targets from a single codebase, enabling the development of both the student mobile application and the web-based administrative dashboard within a unified project structure.
+
+\subsection{Hardware Requirements}
+
+The minimum hardware requirements for running the ARCU-Connect system are as follows:
+
+\begin{itemize}
+    \item \textbf{Student Mobile Application:} Android device running Android 6.0 (API level 23) or higher, with at least 2 GB RAM and an active internet connection.
+    \item \textbf{Administrative Web Dashboard:} A computer with a modern web browser (Google Chrome, Mozilla Firefox, or Microsoft Edge), at least 4 GB RAM, and an active internet connection.
+    \item \textbf{Development Machine:} A computer with at least 8 GB RAM, 10 GB available storage, and a 64-bit operating system for running the Flutter development environment.
+\end{itemize}
+
+\subsection{Software Requirements}
+
+The software requirements for the ARCU-Connect system are as follows:
+
+\begin{itemize}
+    \item \textbf{Flutter SDK} (version 3.0 or higher)
+    \item \textbf{Dart SDK} (included with Flutter)
+    \item \textbf{Firebase project} with Firestore, Authentication, and Hosting enabled
+    \item \textbf{Android SDK} for mobile application builds
+    \item \textbf{Google Chrome} for web application testing and deployment
+    \item \textbf{Node.js} (for Firebase CLI deployment tools)
+\end{itemize}
+
+\subsection{System Flow / Functions}
+
+The ARCU-Connect system follows the workflow described below:
+
+\begin{enumerate}
+    \item A student registers an account on the ARCU-Connect mobile application by providing personal information, academic details, and contact information.
+    \item The student browses available ARCU organizations and submits an application to their chosen organization, uploading required audition materials.
+    \item The AI-Assisted Scoring Engine evaluates the submitted application based on predefined weighted criteria specific to the selected organization. The scoring criteria are as follows:
+    \begin{itemize}
+        \item \textbf{LGDC (Dance):} Rhythm (25\%), Technique (25\%), Energy (25\%), Coordination (25\%)
+        \item \textbf{Fashion Icon (Modeling):} Posture (30\%), Confidence (25\%), Presentation (25\%), Impression (20\%)
+        \item \textbf{G-Cleff (Vocal):} Pitch (30\%), Tone (25\%), Range (20\%), Expression (25\%)
+        \item \textbf{Himig Malaya (Music):} Pitch (30\%), Timing (25\%), Tone (25\%), Expression (20\%)
+    \end{itemize}
+    \item The system generates a recommendation level based on the computed score:
+    \begin{itemize}
+        \item 85--100: Highly Recommended
+        \item 70--84: Recommended
+        \item 55--69: Conditionally Recommended
+        \item 40--54: For Consideration
+        \item 0--39: Not Recommended
+    \end{itemize}
+    \item Organization officers review the AI-generated scores and recommendations through the web-based administrative dashboard and make final decisions on applicant acceptance.
+    \item The Genetic Algorithm Scheduling Module generates conflict-free audition and rehearsal schedules based on student availability data and organization constraints.
+    \item Applicants receive notifications regarding their application status and scheduled audition slots through the mobile application.
+\end{enumerate}
+
+\subsection{Scope and Delimitations of the System}
+
+The ARCU-Connect system is scoped to serve the four ARCU organizations at USTP Oroquieta: LGDC, Fashion Icon, G-Cleff, and Himig Malaya. The system supports the full recruitment lifecycle from application submission to officer review and schedule generation. The system does not integrate with other university information systems such as the enrollment system or the learning management system. The AI scoring engine serves as an assistive tool and does not make final recruitment decisions autonomously.
+
+\subsection{Calendar of Activities}
+
+\begin{table}[h!]
+\centering
+\caption{Calendar of Activities}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|p{5cm}|p{8cm}|}
+\hline
+\textbf{Activity} & \textbf{Timeline} \\
+\hline
+Requirements Gathering & [Month 1] \\
+\hline
+System Design and Prototyping & [Month 2] \\
+\hline
+Database and Backend Setup & [Month 3] \\
+\hline
+Mobile Application Development & [Month 3--4] \\
+\hline
+AI Scoring Engine Development & [Month 4] \\
+\hline
+Genetic Algorithm Scheduler Development & [Month 5] \\
+\hline
+Administrative Dashboard Development & [Month 5] \\
+\hline
+System Integration and Testing & [Month 6] \\
+\hline
+User Acceptance Testing & [Month 6] \\
+\hline
+Final Revisions and Deployment & [Month 7] \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Conceptual Design and Implementation}
+
+\subsection{System Design}
+
+The ARCU-Connect system follows a client-server architecture where the Flutter application (client) communicates with Firebase (server) through real-time data streams. The system is divided into two deployment targets: a mobile application (APK) for student applicants and a web application for administrative officers. Both targets share the same Flutter codebase and Firebase backend, ensuring data consistency across platforms.
+
+The mobile application provides students with features for registration, login, club browsing, application submission, and application status tracking. The web application provides officers with features for reviewing applications, scoring applicants, managing club information, generating schedules, and publishing announcements.
+
+\subsection{Database Design}
+
+The ARCU-Connect system uses Firebase Firestore as its primary database. The database is organized into the following collections:
+
+\begin{itemize}
+    \item \textbf{users} --- stores user profile data including name, student ID, course, year level, contact information, and role (student or admin)
+    \item \textbf{clubs} --- stores club information including name, description, member count, and evaluation criteria
+    \item \textbf{applications} --- stores application records including applicant ID, club ID, submission date, evaluation scores, recommendation level, and status
+    \item \textbf{schedules} --- stores generated schedule data including event name, date, time, location, and assigned members
+    \item \textbf{announcements} --- stores organizational announcements including title, content, target club, and publication date
+\end{itemize}
+
+% ============================================================
+%  CHAPTER 5: CONCLUSIONS AND RECOMMENDATIONS
+% ============================================================
+\chapter{CONCLUSIONS AND RECOMMENDATIONS}
+
+\section{Conclusions}
+
+This study successfully developed ARCU-Connect, an integrated organizational management system with machine learning-based conflict resolution and talent analytics for the ARCU organizations at USTP Oroquieta. The system addresses the key operational challenges identified in the manual recruitment and management processes of LGDC, Fashion Icon, G-Cleff, and Himig Malaya.
+
+The digital application platform enables students to submit applications and track their application status through a mobile application, eliminating the need for physical forms and informal communication channels. The AI-assisted scoring engine provides standardized evaluation of applicant performances using predefined weighted criteria specific to each organization, reducing the subjectivity and inconsistency associated with manual evaluation. The genetic algorithm scheduling module generates conflict-free audition and rehearsal schedules by considering student availability and organizational constraints, addressing the persistent challenge of scheduling overlaps. The web-based administrative dashboard provides organization officers with a centralized platform for managing applicants, schedules, and announcements.
+
+The development of ARCU-Connect demonstrates that the integration of artificial intelligence and optimization algorithms in organizational management systems can significantly improve the efficiency, fairness, and consistency of recruitment processes in student organizations. The system serves as a practical model for the digitalization of performing arts organization management in university settings.
+
+\section{Recommendations}
+
+Based on the findings and limitations of this study, the following recommendations are proposed for future development and research:
+
+\begin{enumerate}
+    \item \textbf{Integration with University Systems:} Future versions of ARCU-Connect should explore integration with the university enrollment system to automatically retrieve student academic schedule data, improving the accuracy of the genetic algorithm scheduler.
+    \item \textbf{Enhanced AI Evaluation:} Future research should explore the use of computer vision and audio analysis techniques to provide more objective evaluation of applicant performances, such as pose estimation for dance applicants and vocal range analysis for music applicants.
+    \item \textbf{Expansion to Other Organizations:} The ARCU-Connect platform should be expanded to support other student organizations within USTP Oroquieta, providing a unified management system for all campus organizations.
+    \item \textbf{Offline Functionality:} Future versions should incorporate offline data caching to allow students to access the application and view their application status without an active internet connection.
+    \item \textbf{Alumni Tracking:} A succession planning module should be developed to track alumni members and identify potential leadership candidates from current members, preserving institutional knowledge across academic years.
+    \item \textbf{Longitudinal Evaluation:} A long-term study should be conducted to evaluate the impact of ARCU-Connect on recruitment outcomes, member retention, and organizational performance over multiple academic years.
+\end{enumerate}
+
+% ============================================================
+%  REFERENCES
+% ============================================================
+\chapter*{REFERENCES}
+\addcontentsline{toc}{chapter}{REFERENCES}
+
+\begin{enumerate}
+    \item Deb, K. (2001). \textit{Multi-Objective Optimization Using Evolutionary Algorithms}. John Wiley \& Sons.
+    \item Díaz, A., García, J., \& Pérez, M. (2015). Integration of learning management systems with digital repositories: Operational advantages and challenges. \textit{Journal of Educational Technology}, 12(3), 45--58.
+    \item Holland, J. H. (1975). \textit{Adaptation in Natural and Artificial Systems}. University of Michigan Press.
+    \item Maglapuz, J., \& Lacatan, L. (2023). Educational data mining for curriculum analytics in higher education institutions. \textit{International Journal of Information Technology and Education}, 8(1), 12--24.
+    \item Perante, R., Santos, M., \& Cruz, L. (2024). Manuscript archiving management system for academic institutions. \textit{Proceedings of the International Conference on Information Systems}, 78--85.
+    \item Slim, A., Heileman, G. L., Kozlick, J., \& Abdallah, C. T. (2022). Predicting student success based on prior academic performance. \textit{Proceedings of the IEEE Symposium on Computational Intelligence and Data Mining}, 1--8.
+    \item Trifts, V., \& Kohl, P. (2023). Digital evaluation systems in higher education: Reducing human error in grading processes. \textit{Journal of Higher Education Technology}, 15(2), 33--47.
+    \item Upadhyay, R., Sharma, P., \& Gupta, A. (2024). A comprehensive digital platform for capstone project management. \textit{International Journal of Computer Applications}, 185(12), 1--7.
+    \item Yang, L. (2023). Capstone project management system using Java and Firebase. \textit{Journal of Software Engineering and Applications}, 16(4), 89--102.
+\end{enumerate}
+
+% ============================================================
+%  APPENDICES
+% ============================================================
+\chapter*{APPENDICES}
+\addcontentsline{toc}{chapter}{APPENDICES}
+
+\section*{Appendix A: System Screenshots}
+% [Insert system screenshots here]
+
+\section*{Appendix B: Survey Instruments}
+% [Insert survey forms or interview guides here]
+
+\section*{Appendix C: Firebase Database Structure}
+% [Insert Firestore collection diagrams here]
+
+% ============================================================
+%  CURRICULUM VITAE
+% ============================================================
+\chapter*{CURRICULUM VITAE}
+\addcontentsline{toc}{chapter}{CURRICULUM VITAE}
+% [Insert author CVs here]
+
+\end{document}

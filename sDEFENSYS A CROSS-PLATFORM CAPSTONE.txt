@@ -1,0 +1,513 @@
+sDEFENSYS: A CROSS-PLATFORM CAPSTONE AND PIT 
+MANAGEMENT SYSTEM WITH SECURE ARCHIVING AND 
+CURRICULUM ANALYTICS 
+A Capstone Project and Research Study   
+Presented to the  
+Department of Information Technology 
+University of Science and Technology of Southern Philippines 
+Oroquieta City 
+In Partial Fulfillment of the Requirements for  
+Capstone Project and Research Study Leading to the Degree in  
+Bachelor of Science in Information Technology  
+JAZH TENE D. ORALE 
+VINCE REY L. CLAVERIA 
+ALYSSA MAE C. RODRIGUEZ 
+ALWINA D. BACALING 
+xx 2027
+ 
+ 
+ABSTRACT 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+DEDICATION 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ACKNOWLEDGEMENT 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+TABLE OF CONTENTS 
+ABSTRACT 
+DEDICATION 
+ACKNOWLEDGEMENT 
+TABLE OF CONTENTS 
+LIST OF FIGURES 
+LIST OF TABLES 
+CHAPTER 1 INTRODUCTION 
+1.1 Background of the Study 
+1.2 Statement of the Problem 
+1.3 Statement of the Objectives 
+1.3.1 General Objectives 
+1.3.2 Specific Objectives 
+1.4 Significance of the Study 
+1.5 Scope and Limitations of the Study 
+1.6 Definition of Terms 
+CHAPTER 2 REVIEW OF RELATED LITERATURE AND RELATED 
+SYSTEMS 
+2.1 Review of Related Literature 
+2.2 Review of Related Application 
+2.3 Synthesis 
+CHAPTER 3 METHODOLOGY 
+3.1 Research Methodology 
+3.2 Description of Current System 
+3.3 System Architecture and Development 
+3.3.1 Overview of the Proposed System 
+3.3.2 System Objectives (General and Specific) 
+3.3.3 System Tools Requirements 
+3.3.4 Programming Languages 
+3.3.5 Hardware Requirements 
+3.3.6 Software Requirements 
+3.3.7 System Flow / Functions 
+3.3.8 Scope and Delimitations of the System 
+3.3.9 Calendar of Activities 
+3.4 Conceptual Design and Implementation 
+3.4.1 System Design 
+3.4.2 Database Design 
+CHAPTER 5 CONCLUSIONS AND RECOMMENDATIONS 
+5.1 Conclusions 
+5.2 Recommendations 
+REFERENCES 
+APPENDICES 
+CURRICULUM VITAE 
+CHAPTER 1 INTRODUCTION 
+1.1. Background of the Study 
+In the ever-changing world of Information Technology education, Capstone 
+and Project Integration Technology (PIT) courses have remained the gold standard 
+for student assessment. However, current administrative practices have become so 
+disorganized that they threaten both efficiency and the very integrity of the 
+educational process. Grading for these courses has remained an arduous process for 
+educators, especially during panel defense sessions, as they often have to resort to 
+an unorganized mix of paper-based grading rubrics, ad hoc grading on individual 
+laptops, and even manually computed Microsoft Excel calculations (Trifts & Kohl, 
+2023). In the past, this disorganized approach has resulted in critical formula 
+calculations being incorrect, leading to severe student data breaches, including 
+grading sheets meant to be confidential.  
+In addition, current practices for storing student submissions have been 
+completely unsustainable. The collection of physical flash drives, combined with 
+an unorganized allocation of Google Drive space, has created massive logistical 
+challenges for the educational institution, especially during critical evaluations like 
+ISO accreditation processes (Díaz et al., 2015). Beyond logistical friction, this 
+unstandardized storage system lacks automated file classification and secure access 
+controls, leaving student intellectual property highly vulnerable to unauthorized 
+reproduction and plagiarism (Exline, 2016; Hertenstein, 2014). Furthermore, 
+administrators currently lack data-driven tools to evaluate the technological content 
+of student projects, forcing them to rely on mere observational guesswork rather 
+than empirical evidence to enhance the IT curriculum (Maglapuz & Lacatan, 2023). 
+To resolve these major systemic vulnerabilities, this study introduces DefenSYS: 
+A Cross-Platform Capstone and PIT Management System with Secure Archiving 
+and Curriculum Analytics. 
+1.2. Statement of the Problem 
+The general problem of this study is the absence of a unified, secure, and efficient 
+system for managing, evaluating, and archiving PIT and Capstone projects in the 
+department. More particularly, the current system has the following limitations 
+that this study intends to resolve: 
+1. Fragmented Workflow and Evaluation: The panelists currently have no 
+choice but to use cumbersome physical rubrics and laptops during defense 
+sessions because of the absence of a grading tool that can be easily accessed 
+via a mobile interface (Díaz et al., 2015). Moreover, the use of physical 
+grading through a spreadsheet program is highly prone to human errors and 
+data mishandling (Trifts & Kohl, 2023). 
+2. Unstructured Archival and Versioning: The current archival process 
+used by the department includes a mix of failed drafts and final manuscripts. 
+Furthermore, the absence of an automated mechanism to enforce document 
+naming conventions results in students uploading inconsistently labeled 
+files, which causes massive administrative confusion and retrieval 
+bottlenecks during the ISO audit process. 
+3. Vulnerability of Intellectual Property: The current archives do not have 
+a dynamic watermarking and read-only feature that prevents students’ 
+manuscripts from being downloaded and plagiarized through AI tools 
+(Exline, 2016; Hertenstein, 2014). 
+4. No Data-Driven Curriculum Planning: The department currently lacks 
+an automated analytic feature for tracking technology trends through its 
+students’ projects (Maglapuz & Lacatan, 2023). 
+1.3. Statement of the Objectives 
+1.3.1. General Objective: The general objective of the study is to design 
+and develop a Cross-Platform Capstone and PIT Management System 
+with Secure Archiving and Curriculum Analytics (DefenSYS) that 
+improves the process of evaluating and archiving in the College of 
+Information Technology. 
+1.3.2. Specific Objectives: The study has the following objectives: 
+1. To design a hybrid Web and Mobile Evaluation Engine that supports 
+the development of a dynamic, multi-tiered grading system that 
+aggregates the results of Panelists, Advisers, and Peer-to-Peer 
+Evaluations (Díaz et al., 2015). 
+2. To design a strict 'Grade Lock' system that ensures data integrity and 
+prevents post-submission grade tampering. 
+3. To implement a file validation module that enforces a strict 
+standardized naming convention (e.g., YearLevel.Course.Semester) 
+prior to repository upload. 
+4. To develop a Machine Learning-driven document classification 
+module using TF-IDF and Naive Bayes algorithms that 
+automatically identifies and categorizes the validated files into the 
+correct repository folders based on their content. 
+5. To design a Secure Student Repository that is a read-only digital 
+vault that uses dynamic watermarking to secure intellectual 
+properties (Exline, 2016). 
+6. To design a Decision Support System (DSS) that analyzes the data 
+in the Repository to generate predictive Curriculum Analytics and 
+track technology trends for administrators (Maglapuz & Lacatan, 
+2023). 
+7. To design a Role-Based Access Control (RBAC) system that assigns 
+roles to Administrators, PIT Leads, Faculty, and Students, with 
+regard to active and inactive academic periods. 
+1.4. Significance of the Study 
+The accomplishment of this study would be greatly beneficial to the following 
+stakeholders: 
+• Administrators (Department Chairs): This system would provide a 
+centralized control for academic periods, greatly reduce workload by 
+decentralizing team creation to PIT Leads, and, most importantly, eliminate 
+entirely the manual sorting of students' documents with the integration of 
+Machine Learning technology, thus achieving a perfectly standardized 
+repository that guarantees preparedness for ISO accreditations. 
+Furthermore, the built-in Decision Support System (DSS) provides 
+administrators with predictive curriculum analytics to track emerging 
+technology trends. 
+• Faculty Members (Advisers and Panelists): This system will also remove 
+the burden of dealing with physical rubrics and calculating manual Excel 
+formulas. The system will provide a very convenient and mobile-friendly 
+interface for grading the students directly from their device during the 
+defense sessions. 
+• Students: The system will offer the students a clear view of the sections 
+allocated for team profiles and student evaluation. Moreover, it will offer 
+the students a digital vault for viewing approved abstracts and reference 
+materials, which will protect the intellectual properties of the students from 
+being copied and plagiarized using artificial intelligence techniques. 
+• Future Researchers: This system will be a highly organized and secure 
+reference for future Capstone concepts and will be an architectural model 
+for developers of future academic and repository management systems. 
+1.5. Scope and Limitations of the Study 
+Scope: 
+The system's scope is to manage, evaluate, and archive Project Integration 
+Technology (PIT) courses for 1st to 3rd-year students, and Capstone projects for 
+4th-year IT students. It features a "Web-Based Portal for Administrative and 
+Analytics Tasks" and a "Mobile Application for Faculty Evaluation and Student 
+Access." The evaluation module has the dynamic allocation of the grading process 
+for the Panelists, Advisers, and Peers. The document management module has the 
+integration of the Machine Learning-based Natural Language Processing module 
+using TF-IDF and Naive Bayes algorithms to classify and standardize the filenames 
+of the uploaded documents. Additionally, the archiving module is restricted to the 
+storage of the project documents, preliminary pages, abstracts, posters, promotional 
+videos, and journals. 
+Limitations: 
+The system will only function within defined "Active" and "Inactive" academic 
+periods, with inactive semesters permanently locked to read-only access for 
+auditing purposes. To strictly protect intellectual property, the secure archive will 
+not display full manuscript documents or source code to the general student body; 
+only the abstract level and promotional materials will be accessible. The system is 
+exclusively designed for Capstone and PIT defenses and will not be used for daily 
+attendance tracking or non-defense-related academic grading. Finally, the scope of 
+the Machine Learning integration is strictly limited to document classification, file 
+renaming, and tracking textual data trends for the Decision Support System (DSS). 
+The AI model will not assess the academic level of the content nor create student 
+score results on its own. The computation of the final grades of the students will be 
+completely dependent on the conventional mathematical computation of the 
+explicit scores given by the human Panelists, Advisers, and Peers. Moreover, the 
+AI model will not have the feature of automated plagiarism detection, nor will it be 
+using heavy Deep Learning frameworks that need sophisticated GPU computing 
+resources. 
+1.6. Definition of Terms 
+Capstone Project: This is the culmination of the academic requirements for 4th
+year IT students, where they are required to develop an extensive manuscript of 
+their system, as well as the software itself. 
+Decision Support System (DSS): This is the analytics portion of DefenSYS, where 
+historical repository data and evaluation scores are mined to generate predictive 
+analytics and identify technological trends for curriculum development. 
+Dynamic Watermarking: This is the security component of the system, where the 
+User ID of the viewer, as well as the timestamp, are dynamically overlaid onto the 
+documents to prevent unauthorized reproduction. 
+Grade Lock: This is part of the database integrity component, where the score of 
+the panelist or peer, as well as the rubric, is permanently locked in upon posting, 
+preventing any post-submission tampering. 
+Machine Learning (ML) / Natural Language Processing (NLP): In the context 
+of this study, this refers to the artificial intelligence pipeline used to automatically 
+"read" the text of uploaded student deliverables to identify the document type 
+without human intervention. 
+Naive Bayes Classifier: This is the lightweight, probabilistic machine learning 
+algorithm utilized by the system to categorize uploaded files (e.g., as a Proposal or 
+Manuscript) based on the textual patterns identified in the document. 
+Project Integration Technology (PIT): This is a set of benchmark courses for the 
+lower years (1st to 3rd year) of the IT students, where they are exposed to 
+foundational project development. 
+PIT Lead: This is the faculty member who coordinates the evaluation events and 
+manages team formations for a particular year level of students. 
+Rapid Application Development (RAD): This is the software development 
+method employed for the creation of this system, where continuous client feedback 
+and iterative prototyping are incorporated. 
+TF-IDF (Term Frequency-Inverse Document Frequency): This is the specific 
+statistical algorithm used by the system's ML pipeline to evaluate how important 
+specific words are within an uploaded document, allowing the system to accurately 
+classify the file. 
+CHAPTER Ⅱ  
+REVIEW OF RELATED LITERATURE AND RELATED SYSTEMS 
+2.1 Review of Related Literature 
+The management of capstone projects, as well as academic research works, 
+involves a complex workflow that starts from initial evaluation up to final archiving 
+of manuscripts. Traditionally, managing such benchmark projects has been carried 
+out through disjointed and manual methods. As already emphasized by Trifts & 
+Kohl (2023), it is very important to recognize that the structure of technology and 
+methodologies of evaluating student projects play an important role in influencing 
+the learning experience. The conventional use of physical rubrics and different 
+spreadsheet application software for grading and evaluation has often led to 
+fragmented approaches in evaluation and grading, which may often result in human 
+error. In order to avoid such logistical issues in evaluation and grading, educational 
+institutions are increasingly adopting a more integrated approach. Díaz et al. 
+(2015), emphasized the significance of the operational advantages of the direct 
+integration of Learning Management Systems with digital assignment repositories 
+for the elimination of the friction of managing physical files. 
+As the educational sector shifts towards centralized digital repositories, the 
+management and classification of the high volume of uploaded student assignments 
+have become a major administrative concern for the educational sector. To 
+overcome this, the educational sector is increasingly moving towards the adoption 
+of Artificial Intelligence, particularly Natural Language Processing, for the 
+management of documents in the education domain. Recent studies on the adoption 
+of NLP techniques in the education domain have emphasized the effectiveness of 
+NLP techniques in the management of large volumes of academic documents 
+without any manual intervention. Though the educational domain has seen the 
+adoption of high-end deep learning techniques, the results have emphasized the 
+high optimality of the probabilistic models. The application of text mining 
+techniques such as Term Frequency-Inverse Document Frequency and Naïve Bayes 
+classifier has shown exceptional precision and recall in classifying and evaluating 
+educational documents and examination materials. Through the implementation of 
+such lightweight algorithms, systems are enabled to effectively classify and 
+standardize the naming conventions of files with minimal computational overhead.  
+In addition to the automated classification, there are severe information 
+security risks associated with the long-term archiving of student outputs. There is 
+an emerging trend to expand the scope of formal institutional repositories to include 
+undergraduate research outputs as an asset to the institution itself (Exline, 2016). 
+Highlighting student scholarship within these repositories fosters a culture of 
+research (Hertenstein, 2014); however, digitizing intellectual property makes it 
+highly vulnerable to unauthorized extraction. Recent literature pertaining to 
+creating and sustaining cybersecurity within institutional repositories and 
+evaluation systems emphasizes how basic cloud storage is no longer sufficient in 
+protecting academic materials against modern digital attacks and artificial 
+intelligence plagiarism techniques. Such systems that manage these repositories 
+must utilize strict access controls, read-only parameters, and dynamic 
+watermarking in order to actively protect the original work of students from 
+unauthorized reproduction. 
+Lastly, the digitalization of these processes of evaluation and the creation 
+of secure repositories have given rise to an enormous opportunity for growth in the 
+field of higher education using the application of Educational Data Mining (EDM). 
+Foundational research in EDM demonstrates that academic databases contain 
+hidden, valuable patterns regarding student performance and curriculum 
+effectiveness. By employing data mining techniques on structured data within 
+digital repositories and evaluation systems, academic departments can change from 
+observational decision-making to data-driven decision-making in curriculum 
+planning. Modern higher learning institutions are able to utilize these predictive 
+models for the maintenance of quality assurance (Maglapuz & Lacatan, 2023). 
+Through the application of the Decision Support System (DSS), universities are 
+able to monitor technology trends and student results, ensuring that academic 
+programs are constantly updated and aligned with the changing requirements of the 
+industry. 
+2.2 Review of Related Application 
+This section of the study will explore into the various integrated systems 
+and academic management applications that have been created in an effort to 
+manage the complexities associated with the administration of capstone projects, 
+the management of documents within the repository, and the application of 
+academic analytics. As higher learning institutions are moving away from the 
+fragmented approach of academic management, various software applications have 
+been implemented in an effort to centralize the evaluation and management of 
+academic projects and documents. Table 1 is a product feature comparison of the 
+various applications that are reviewed in the subsequent sections of the study. The 
+features and capabilities of the various related integrated systems are presented in 
+an effort to provide an established baseline for the study, visually highlighting the 
+current technology gaps that the DefenSYS architecture is attempting to fill. 
+2.2.1 A Comprehensive Digital Platform for Capstone Project Management 
+Developed by Upadhyay et al. (2024), at the KCC Institute, the overall 
+solution is a complete web-based solution using the most recent frontend and 
+backend development technologies: Next.js and Node.js, for the automation of the 
+entire project lifecycle in the decentralized environment. The system has an 
+automated workflow, which allows the various roles of the user, the student, the 
+teacher, the administrator, and the coordinator, to have specific functional 
+dashboards for the creation of projects, the submission of proposals, and the review 
+processes for the peers and the faculty members. Although the system is highly 
+effective in reducing the workload of the teachers by 60%, the system is based on 
+the application of rules and does not employ Machine Learning for the automated 
+classification of files and the application of naming conventions. 
+2.2.2 Manuscript Archiving Management System 
+The web-based digital archiving management system was developed at the 
+Eastern Visayas State University Ormoc Campus (Perante et al., 2024), using the 
+Rapid Application Development (RAD) methodology. The system is focused 
+strictly on the digitalization of the traditional paper archives and the physical 
+storage of the library. The system has strong search and profiling features that allow 
+users to retrieve completed research projects easily by filtering through the research 
+titles and abstracts based on the year, course, author, and adviser. Although the 
+system is effective in the management of the storage and retrieval of the completed 
+research projects, the system lacks the Machine Learning component for the active 
+protection of the source code of the students from unauthorized access. 
+2.2.3 Capstone Project Management System 
+Developed by Yang (2023) at Chengdu University with the Waterfall 
+software development methodology, this web-based application is built with Java 
+and the NoSQL database architecture with Tomcat and Firebase. The application 
+has a responsive PC and Mobile interface with dynamic student access and adviser 
+remark capabilities. The application is built with the architecture required to have 
+role-based access control for student team formation and project material 
+modification. While the application is great with the basic features of project 
+management and the monitoring of the timeline of the projects, the application's 
+main drawback is the lack of the integration of the native mobile application 
+evaluation modules with live grading and defense features and the predictive 
+analytics features. 
+2.2.4 Curricular Analytics App 
+Developed by Slim et al. (2022), an advanced-level application of such data 
+mining techniques was implemented at the University of New Mexico, employing 
+intricate modeling techniques with Directed Acyclic Graphs in order to evaluate 
+and assess complex curricula and identify structural inefficiencies and bottlenecks 
+in student progress. The application uses historical passability metrics with 
+advanced metrics and Monte Carlo simulations to determine the difficulty level of 
+the curriculum and provide administrators with decision-making capabilities. The 
+application provides the theoretical underpinnings required to develop the 
+predictive analytics module of DefenSYS and validates the hypothesis that 
+structural inefficiencies are significant and not observable with traditional 
+observation methodologies. Unlike DefenSYS, this app is an isolated analytics tool 
+and is not integrated with an evaluation and archiving system.  
+Table 1. Comparison of Related Systems 
+System/Application 
+Project & 
+Evaluation 
+Workflow 
+Secure 
+Archiving & 
+IP Protection 
+Automated ML 
+Classification 
+Integrated 
+Platform 
+(Upadhyay et al., 
+2024) 
+✓ 
+X 
+X 
+Curriculum 
+Analytics 
+(DSS) 
+X 
+Manuscript 
+Archiving System 
+(Perante et al., 
+2024) 
+X 
+✓ 
+X 
+X 
+Project 
+Management 
+System 
+(Yang, 2023) 
+✓ 
+✓ 
+X 
+X 
+Curricular 
+Analytics App 
+(Slim et al., 2022) 
+X 
+X 
+X 
+✓ 
+DefenSYS 
+(Proposed 
+System) 
+✓ 
+✓ 
+✓ 
+✓ 
+2.3 Synthesis 
+A change in perspective in academic project management is essential, as 
+can be seen from the analysis of related literature and applications. Existing studies 
+and deployed systems establish that transitioning from manual, paper-based rubrics 
+to digitized evaluation workflows significantly reduces administrative fatigue and 
+standardizes grading (Bhandari et al., 2024; Upadhyay et al., 2024). Furthermore, 
+the digitization of institutional repositories (Perante et al., 2024) and the application 
+of structural curriculum modeling (Slim et al., 2022) are proven strategies for 
+preserving student output and guiding data-driven administrative decisions. 
+A critical analysis of the present technological environment, however, shows that 
+there are substantial functional gaps in the present systems and applications. For 
+example, most of the present systems and applications can only operate in isolation, 
+either as a document archive or as a project management system (Yang, 2023). In 
+the case of the archive system, the present systems and applications only focus on 
+the storage and retrieval of documents. They do not secure student intellectual 
+properties through the use of machine learning and artificial intelligence in 
+watermarking and read-only vaults. Consequently, the student capstone 
+manuscripts are in great peril of being extracted and plagiarized by other people 
+using artificial intelligence and machine learning algorithms. Most importantly, 
+none of the reviewed platforms address the systemic administrative bottleneck of 
+unstructured, inconsistently labeled student files, as they completely lack 
+automated document classification mechanisms. 
+DefenSYS is conceptualized as a system that will integrate the disparate 
+functionalities of document management and project management into a single 
+system. For example, unlike the present systems and applications, DefenSYS does 
+not only store documents; rather, it uses a light-weight machine learning-based 
+NLP system that uses TF-IDF and Naïve Bayes algorithms in the classification of 
+documents and the enforcement of naming conventions in the uploaded documents. 
+Moreover, unlike the present systems and applications, DefenSYS secures student 
+intellectual properties through the use of 'grade locks' and watermarking. Lastly, 
+unlike the present systems and applications, DefenSYS is not only a document 
+archive system; rather, it is a DSS that is connected with the evaluation and 
+document repository systems. Consequently, the IT department may automatically 
+track the present technology trends using the student projects and may transition 
+from being merely observational in nature to being prescriptive in nature. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

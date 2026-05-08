@@ -1,0 +1,134 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds}
+
+\begin{document}
+
+\tikzstyle{database} = [cylinder, shape border rotate=90, draw, minimum height=1cm, minimum width=1cm, fill=gray!20]
+\tikzstyle{process} = [rectangle, rounded corners, minimum width=2.5cm, minimum height=0.8cm, text centered, draw=black, fill=blue!10]
+\tikzstyle{decision} = [diamond, minimum width=1.5cm, minimum height=1cm, text centered, draw=black, fill=yellow!20]
+\tikzstyle{module} = [rectangle, rounded corners, minimum width=2cm, minimum height=0.7cm, text centered, draw=black, fill=green!10]
+\tikzstyle{submodule} = [rectangle, rounded corners, minimum width=2cm, minimum height=0.6cm, text centered, draw=black, fill=orange!10, font=\small]
+\tikzstyle{user} = [ellipse, minimum width=2cm, minimum height=1cm, text centered, draw=black, fill=purple!10]
+\tikzstyle{arrow} = [thick,->,>=stealth]
+
+\begin{tikzpicture}[node distance=1.5cm]
+
+% Users
+\node (mobile) [above left=0.5cm and 0.5cm] {\includegraphics[width=0.8cm]{phone.png}};
+\node (desktop) [below=0.3cm of mobile] {\includegraphics[width=1cm]{desktop.png}};
+\node (person) [right=0.2cm of desktop] {\includegraphics[width=0.8cm]{person.png}};
+
+\node (startend) [user, right=1cm of desktop] {Start/End};
+
+% Database
+\node (database) [database, above right=2cm and 4cm of startend] {Database\\MySQL};
+
+% Mother App
+\node (motherapp) [process, right=1cm of database] {Mother App\\(SocieTree)};
+
+% Login Decision
+\node (login) [decision, below=1.5cm of database] {Login};
+
+% Dashboard
+\node (dashboard) [process, right=1.5cm of login] {Dashboard};
+
+% Main ARCU Module
+\node (arcu) [process, right=2cm of dashboard, minimum width=3cm] {ARCU};
+
+% Organization Management Branch
+\node (orgmgmt) [module, below right=1cm and -1cm of arcu] {Organization\\Management};
+\node (signin) [submodule, below=0.5cm of orgmgmt] {Sign In/Out\\Attendance};
+\node (viewevents) [submodule, below=0.3cm of signin] {View Events \&\\Announcements};
+\node (profile) [submodule, below=0.3cm of viewevents] {Profile Section};
+
+% Club Membership Branch
+\node (clubmember) [module, below=0.5cm of profile] {Club Membership\\Application};
+\node (totalevents) [submodule, below=0.3cm of clubmember] {Total Event Attendees};
+
+% Computer Vision Branch
+\node (cvmodule) [module, right=2cm of arcu, fill=cyan!20] {Computer Vision\\\& AI Screening};
+\node (photoupload) [submodule, below=0.5cm of cvmodule] {Photo/Video\\Upload};
+\node (heightdetect) [submodule, below=0.3cm of photoupload] {Height \&\\Weight Detection};
+\node (autoscreen) [submodule, below=0.3cm of heightdetect] {Automated\\Screening};
+\node (instantresult) [submodule, below=0.3cm of autoscreen] {Instant\\Results};
+
+% Data Analytics Branch
+\node (analytics) [module, right=2cm of cvmodule] {Data Analytics};
+\node (applicantstats) [submodule, below=0.5cm of analytics] {Applicant\\Statistics};
+\node (clubmetrics) [submodule, below=0.3cm of applicantstats] {Club\\Metrics};
+\node (attendance) [submodule, below=0.3cm of clubmetrics] {Attendance\\Reports};
+\node (screening) [submodule, below=0.3cm of attendance] {Screening\\Analytics};
+
+% Admin Section
+\node (admin) [user, below=4cm of startend] {Admin};
+\node (adminorg) [submodule, right=1cm of admin] {Organization\\Management};
+\node (adminattend) [submodule, below=0.3cm of adminorg] {Start/End\\Attendance Session};
+\node (adminannounce) [submodule, below=0.3cm of adminattend] {Create \& Manage\\Announcements};
+\node (adminevent) [submodule, right=0.5cm of adminorg] {Create \& Manage\\Attendance \& Events};
+\node (adminclub) [submodule, right=0.5cm of adminevent] {Manage Club\\Requirements};
+\node (adminapplicants) [submodule, below=0.3cm of adminclub] {Review\\Applicants};
+\node (adminanalytics) [submodule, right=0.5cm of adminclub] {View Analytics\\Dashboard};
+
+% Support
+\node (support) [submodule, right=3cm of screening] {Support/Chat};
+\node (faq) [submodule, below=0.3cm of support] {FAQ};
+
+% Arrows - User Flow
+\draw [arrow] (startend) -- (login);
+\draw [arrow] (login) -- (dashboard);
+\draw [arrow] (dashboard) -- (arcu);
+\draw [arrow] (database) -- (login);
+\draw [arrow] (motherapp) -- (dashboard);
+\draw [arrow] (database) -- (motherapp);
+
+% Arrows - ARCU to modules
+\draw [arrow] (arcu) -- (orgmgmt);
+\draw [arrow] (arcu) -- (cvmodule);
+\draw [arrow] (arcu) -- (analytics);
+
+% Arrows - Organization Management
+\draw [arrow] (orgmgmt) -- (signin);
+\draw [arrow] (orgmgmt) -- (viewevents);
+\draw [arrow] (orgmgmt) -- (profile);
+\draw [arrow] (orgmgmt) -- (clubmember);
+\draw [arrow] (clubmember) -- (totalevents);
+
+% Arrows - Computer Vision
+\draw [arrow] (cvmodule) -- (photoupload);
+\draw [arrow] (photoupload) -- (heightdetect);
+\draw [arrow] (heightdetect) -- (autoscreen);
+\draw [arrow] (autoscreen) -- (instantresult);
+
+% Arrows - Analytics
+\draw [arrow] (analytics) -- (applicantstats);
+\draw [arrow] (analytics) -- (clubmetrics);
+\draw [arrow] (analytics) -- (attendance);
+\draw [arrow] (analytics) -- (screening);
+
+% Arrows - Support
+\draw [arrow] (analytics) -- (support);
+\draw [arrow] (support) -- (faq);
+
+% Arrows - Admin connections
+\draw [arrow] (admin) -- (adminorg);
+\draw [arrow] (admin) -- (adminattend);
+\draw [arrow] (admin) -- (adminannounce);
+\draw [arrow] (adminorg) -- (adminevent);
+\draw [arrow] (adminevent) -- (adminclub);
+\draw [arrow] (adminclub) -- (adminapplicants);
+\draw [arrow] (adminclub) -- (adminanalytics);
+
+% Connection from Admin to Database
+\draw [arrow] (admin) to[out=90,in=180] (database);
+
+% Connection from modules back to database
+\draw [arrow] (cvmodule) to[out=90,in=0] (database);
+\draw [arrow] (analytics) to[out=90,in=0] (database);
+
+% Label for ARCU section
+\node[draw, dashed, fit=(arcu)(orgmgmt)(signin)(viewevents)(profile)(clubmember)(totalevents)(cvmodule)(photoupload)(heightdetect)(autoscreen)(instantresult)(analytics)(applicantstats)(clubmetrics)(attendance)(screening)(support)(faq), inner sep=0.3cm, label=above:ARCU SYSTEM] {};
+
+\end{tikzpicture}
+
+\end{document}

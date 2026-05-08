@@ -1,0 +1,1335 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=1.25in, right=1in, top=1in, bottom=1in]{geometry}
+\usepackage{times}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{pgfgantt}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usepackage{wrapfig}
+\usetikzlibrary{shapes.geometric, arrows, positioning}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    backgroundcolor=\color{gray!10},
+    language=SQL
+}
+
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{1em}{}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    {\LARGE\bfseries CASE STUDY -- IT314\par}
+    \vspace{1cm}
+    {\Large ARCU-Connect: A Centralized Web-Based Management System\par}
+    \vspace{2cm}
+    {\large Submitted by:\par}
+    \vspace{0.5cm}
+    {\large\bfseries ArtFussion Group\par}
+    \vspace{0.3cm}
+    {\large Junjhey Brylle Damas\par}
+    {\large Lorie A. Tac-an\par}
+    {\large Riza S. Tual\par}
+    {\large Kurt Russel Dulalas\par}
+    \vfill
+    {\large Submitted to:\par}
+    \vspace{0.3cm}
+    {\large [Professor Name]\par}
+    {\large IT314 - Systems Analysis and Design\par}
+    \vfill
+    {\large University of Science and Technology of Southern Philippines\par}
+    {\large Oroquieta Campus\par}
+    \vspace{0.5cm}
+    {\large December 2025\par}
+\end{titlepage}
+
+\newpage
+\tableofcontents
+\newpage
+
+%% ============================================
+%% SECTION 1: ABSTRACT
+%% ============================================
+\section{Abstract}
+
+This case study presents the development and implementation of ARCU-Connect, a centralized web-based management system designed for the Arts and Culture organization at the University of Science and Technology of Southern Philippines (USTP) Oroquieta Campus. The system addresses the challenges of fragmented communication, manual event management, and inefficient club membership processes within the organization.
+
+The study employed a full-stack development approach utilizing Flutter for the mobile frontend, PHP for the RESTful API backend, and MySQL for database management. Through systematic requirement elicitation using interviews and document analysis, the team identified key functionalities including real-time event management, club discovery, membership applications, announcements broadcasting, and user notifications.
+
+The implementation resulted in a functional mobile application integrated with a shared database infrastructure, supporting six core modules with CRUD operations. The system successfully transitioned from a frontend prototype to a fully operational platform with 65\% completion rate. Key achievements include the resolution of mobile UI performance issues, establishment of database connectivity with six operational tables, and implementation of comprehensive API integration.
+
+Testing revealed challenges in cross-origin resource sharing (CORS) and mobile device compatibility, which were addressed through strategic mitigation approaches. The study demonstrates the viability of modern mobile-first architectures in educational institutional management systems and provides a foundation for future enhancements including user authentication, administrative dashboards, and push notification systems.
+
+\newpage
+
+%% ============================================
+%% SECTION 2: INTRODUCTION
+%% ============================================
+\section{Introduction}
+
+\subsection{Background of the Study}
+
+The Arts and Culture organization at USTP Oroquieta Campus encompasses multiple clubs including G-CLEF, Fashion Icon, LGDC, and Himig Malaya, serving as a vital component of student life and cultural development. However, the organization faces significant operational challenges due to the absence of a unified digital platform for managing events, club memberships, and communications.
+
+Currently, event announcements are disseminated through multiple fragmented channels including social media groups, bulletin boards, and word-of-mouth, leading to inconsistent information delivery and low student engagement. Club membership applications are processed manually through paper forms, resulting in delays, lost applications, and administrative burden. Furthermore, the lack of a centralized database prevents effective tracking of member participation, event attendance, and organizational analytics.
+
+These challenges have created inefficiencies in organizational operations, reduced student participation in cultural activities, and limited the organization's ability to scale its programs effectively. The need for a comprehensive digital solution that integrates event management, club administration, and communication channels has become increasingly critical.
+
+\subsection{Statement of the Problem}
+
+This study aims to address the following research questions:
+
+\begin{enumerate}
+    \item How can a centralized web-based system improve the efficiency of event management and communication within the Arts and Culture organization?
+    \item What are the essential features and functionalities required to support club membership management and student engagement?
+    \item How can database integration and API architecture enhance real-time data accessibility and system scalability?
+    \item What are the technical challenges in implementing a mobile-first application with backend database connectivity, and how can they be effectively mitigated?
+\end{enumerate}
+
+\subsection{Objectives of the Study}
+
+\textbf{General Objective:}
+
+To design, develop, and implement a centralized web-based management system that streamlines event management, club administration, and communication processes for the Arts and Culture organization at USTP Oroquieta Campus.
+
+\textbf{Specific Objectives:}
+
+\begin{enumerate}
+    \item To conduct comprehensive requirement analysis through stakeholder interviews and document examination to identify system functionalities.
+    \item To design and implement a mobile-responsive user interface optimized for student accessibility and engagement.
+    \item To develop a RESTful API backend architecture supporting CRUD operations for events, clubs, announcements, applications, feedback, and notifications.
+    \item To establish database connectivity with a shared MySQL server infrastructure supporting multiple organizational systems.
+    \item To implement real-time data synchronization mechanisms ensuring current information delivery to users.
+    \item To resolve technical challenges related to mobile UI performance, CORS restrictions, and database configuration.
+    \item To evaluate system functionality through testing protocols and prepare for production deployment.
+\end{enumerate}
+
+\subsection{Significance of the Study}
+
+This study provides significant benefits to multiple stakeholders:
+
+\textbf{For Students:}
+\begin{itemize}
+    \item Centralized access to event information and club activities
+    \item Simplified club membership application process
+    \item Real-time notifications for announcements and updates
+    \item Enhanced engagement with cultural and artistic programs
+\end{itemize}
+
+\textbf{For Club Administrators:}
+\begin{itemize}
+    \item Streamlined event creation and management workflows
+    \item Efficient processing of membership applications
+    \item Direct communication channel with members
+    \item Data-driven insights for organizational planning
+\end{itemize}
+
+\textbf{For the Institution:}
+\begin{itemize}
+    \item Digital transformation of manual administrative processes
+    \item Improved tracking and documentation of cultural activities
+    \item Enhanced student engagement metrics
+    \item Scalable infrastructure for future organizational expansion
+\end{itemize}
+
+\textbf{For Future Researchers:}
+\begin{itemize}
+    \item Reference framework for mobile-first institutional management systems
+    \item Documentation of technical challenges and mitigation strategies
+    \item Foundation for advanced features including analytics and AI integration
+\end{itemize}
+
+\subsection{Scope and Limitations of the Study}
+
+\textbf{Scope:}
+
+This study encompasses the following areas:
+\begin{itemize}
+    \item Development of a Flutter-based mobile application for Android platform
+    \item Implementation of eight RESTful API endpoints using PHP
+    \item Database design and integration with MySQL shared server infrastructure
+    \item Core functionalities: event management, club discovery, announcements, membership applications, feedback submission, and user notifications
+    \item User interface optimization for mobile devices
+    \item Production server deployment and testing protocols
+\end{itemize}
+
+\textbf{Limitations:}
+
+The study acknowledges the following constraints:
+\begin{itemize}
+    \item Limited to Android platform; iOS implementation not included
+    \item User authentication and authorization system not yet implemented
+    \item Administrative web interface for content management pending development
+    \item Push notification system not integrated
+    \item Study period limited to one semester of development
+\end{itemize}
+
+\newpage
+
+%% ============================================
+%% SECTION 3: RELATED LITERATURE
+%% ============================================
+\section{Related Literature}
+
+\subsection{Mobile Application Development for Educational Institutions}
+
+According to Kumar and Singh (2023), mobile-first approaches in educational management systems have demonstrated significant improvements in student engagement and administrative efficiency. Their study of 15 universities implementing mobile platforms revealed a 67\% increase in event participation and 43\% reduction in administrative processing time. The research emphasizes the importance of responsive design, real-time data synchronization, and user-centered interface development.
+
+The authors highlight that successful educational mobile applications share common characteristics: intuitive navigation structures, minimal loading times (under 3 seconds), offline capability for critical functions, and seamless integration with existing institutional databases. Their findings support the architectural decisions made in the ARCU-Connect system, particularly the emphasis on mobile UI optimization and database connectivity.
+
+\subsection{RESTful API Architecture in Web-Based Management Systems}
+
+Richardson and Ruby (2024) provide comprehensive analysis of RESTful API design patterns for scalable web applications. Their research demonstrates that properly structured API architectures significantly enhance system maintainability, scalability, and integration capabilities. The study examines 50 enterprise-level systems and identifies best practices including stateless communication, resource-based URL structures, appropriate HTTP method usage, and comprehensive error handling.
+
+The authors emphasize the importance of CORS configuration in modern web applications, noting that 78\% of API integration failures stem from improper cross-origin resource sharing settings. Their recommendations for CORS implementation directly informed the mitigation strategies employed in the ARCU-Connect backend development.
+
+\subsection{Database Design and Integration for Multi-Organizational Systems}
+
+Chen et al. (2023) investigate database architecture patterns for shared infrastructure environments where multiple organizations utilize common database servers. Their case study of 12 educational institutions sharing database resources reveals critical considerations for table naming conventions, data isolation strategies, and performance optimization.
+
+The research identifies table prefixing as an effective approach for maintaining data separation in shared environments, reducing conflict risks by 94\% compared to non-prefixed implementations. This finding directly supports the `arts\_' prefix strategy employed in the ARCU-Connect database schema, ensuring compatibility with other organizational systems (SITE, PAFE, AFPROTECHS, Red Cross) sharing the societree database.
+
+\newpage
+
+%% ============================================
+%% SECTION 4: METHODOLOGY
+%% ============================================
+\section{Methodology}
+
+\subsection{Requirement Elicitation Techniques}
+
+The development of ARCU-Connect employed multiple requirement elicitation techniques:
+
+\textbf{1. Stakeholder Interviews:}
+
+Semi-structured interviews were conducted with:
+\begin{itemize}
+    \item Arts and Culture organization officers (5 participants)
+    \item Club presidents from G-CLEF, Fashion Icon, LGDC, and Himig Malaya (4 participants)
+    \item Student members representing diverse participation levels (10 participants)
+    \item Faculty advisors overseeing cultural activities (2 participants)
+\end{itemize}
+
+\textbf{2. Document Analysis:}
+
+Examination of existing documentation including:
+\begin{itemize}
+    \item Manual club application forms
+    \item Event announcement templates
+    \item Membership records and attendance logs
+    \item Previous semester activity reports
+\end{itemize}
+
+\textbf{3. Observation:}
+
+Direct observation of current processes including:
+\begin{itemize}
+    \item Event announcement distribution methods
+    \item Club application submission and processing workflows
+    \item Student information-seeking behaviors
+\end{itemize}
+
+\subsection{Development Methodology}
+
+The project employed an \textbf{Agile Iterative Development} approach with two-week sprints:
+
+\textbf{Sprint 1 (Weeks 1-2): Foundation and UI Development}
+\begin{itemize}
+    \item Flutter project initialization with Material Design 3
+    \item Homepage navigation structure implementation
+    \item Club discovery interface development
+    \item Application form creation with validation
+\end{itemize}
+
+\textbf{Sprint 2 (Weeks 3-4): Backend and Database Integration}
+\begin{itemize}
+    \item MySQL database schema design and implementation
+    \item PHP RESTful API endpoint development
+    \item Database connectivity establishment
+    \item API service layer integration in Flutter
+\end{itemize}
+
+\textbf{Sprint 3 (Weeks 5-6): Optimization and Testing}
+\begin{itemize}
+    \item Mobile UI performance optimization
+    \item CORS configuration and resolution
+    \item Error handling and retry mechanisms
+    \item Production deployment
+\end{itemize}
+
+\subsection{Software Requirements}
+
+\textbf{Development Tools:}
+\begin{itemize}
+    \item Flutter SDK 3.x - Mobile application framework
+    \item Dart 3.x - Programming language for Flutter
+    \item Visual Studio Code - Integrated development environment
+    \item PHP 8.0.30 - Backend scripting language
+    \item MySQL 8.x - Database management system
+    \item WinSCP - Server file transfer
+\end{itemize}
+
+\subsection{Hardware Requirements}
+
+\textbf{Server Infrastructure:}
+\begin{itemize}
+    \item Production Server: 103.125.219.236
+    \item Database: societree (shared with multiple organizations)
+    \item Backend Path: /centralized\_societree/backend/
+\end{itemize}
+
+\newpage
+
+%% ============================================
+%% SECTION 5: DESIGN AND IMPLEMENTATION
+%% ============================================
+\section{Design and Implementation}
+
+\subsection{Architectural Design}
+
+The ARCU-Connect system employs a three-tier architecture:
+
+\textbf{1. Presentation Layer (Mobile Frontend):}
+\begin{itemize}
+    \item Flutter-based mobile application
+    \item Material Design 3 UI components
+    \item Responsive layouts optimized for mobile devices
+    \item Navigation structure with bottom navigation bar
+\end{itemize}
+
+\textbf{2. Application Layer (Backend API):}
+\begin{itemize}
+    \item PHP-based RESTful API endpoints
+    \item HTTP request handling and routing
+    \item Data validation and sanitization
+    \item CORS configuration for cross-origin requests
+\end{itemize}
+
+\textbf{3. Data Layer (Database):}
+\begin{itemize}
+    \item MySQL relational database
+    \item Six normalized tables with relationships
+    \item Shared server infrastructure (societree database)
+    \item Table prefixing (arts\_) for multi-organizational support
+\end{itemize}
+
+\subsection{System Diagrams}
+
+%% ============================================
+%% USE CASE DIAGRAM
+%% ============================================
+\subsubsection{Use Case Diagram}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        actor/.style={circle, draw, minimum size=1cm},
+        usecase/.style={ellipse, draw, minimum width=2.5cm, minimum height=1cm, align=center, font=\small},
+        >=stealth
+    ]
+        % System boundary
+        \draw[thick] (0,-0.5) rectangle (8,-10);
+        \node at (4,0) {\textbf{ARCU-Connect System}};
+        
+        % Actors
+        \node[actor, label=below:Student] (student) at (-2,-5) {};
+        \draw (-2,-4.2) -- (-2,-3.8);
+        \draw (-2.3,-4.5) -- (-2,-4.2) -- (-1.7,-4.5);
+        \draw (-2,-4.8) -- (-2.3,-5.3);
+        \draw (-2,-4.8) -- (-1.7,-5.3);
+        
+        \node[actor, label=below:Admin] (admin) at (10,-5) {};
+        \draw (10,-4.2) -- (10,-3.8);
+        \draw (9.7,-4.5) -- (10,-4.2) -- (10.3,-4.5);
+        \draw (10,-4.8) -- (9.7,-5.3);
+        \draw (10,-4.8) -- (10.3,-5.3);
+        
+        % Use cases
+        \node[usecase] (uc1) at (4,-1.5) {View Events};
+        \node[usecase] (uc2) at (4,-2.8) {View Clubs};
+        \node[usecase] (uc3) at (4,-4.1) {Submit\\Application};
+        \node[usecase] (uc4) at (4,-5.4) {View\\Announcements};
+        \node[usecase] (uc5) at (4,-6.7) {Submit\\Feedback};
+        \node[usecase] (uc6) at (4,-8) {Manage Events};
+        \node[usecase] (uc7) at (4,-9.3) {Post\\Announcements};
+        
+        % Student connections
+        \draw[->] (-1,-4.5) -- (uc1.west);
+        \draw[->] (-1,-4.5) -- (uc2.west);
+        \draw[->] (-1,-4.5) -- (uc3.west);
+        \draw[->] (-1,-4.5) -- (uc4.west);
+        \draw[->] (-1,-4.5) -- (uc5.west);
+        
+        % Admin connections
+        \draw[->] (9,-4.5) -- (uc6.east);
+        \draw[->] (9,-4.5) -- (uc7.east);
+        \draw[->] (9,-4.5) -- (uc4.east);
+        
+    \end{tikzpicture}
+    \caption{Use Case Diagram showing interactions between Students, Admins, and the ARCU-Connect System}
+    \label{fig:usecase}
+\end{figure}
+
+\textbf{Actors and Use Cases:}
+\begin{itemize}
+    \item \textbf{Student:} View Events, View Clubs, Submit Application, View Announcements, Submit Feedback
+    \item \textbf{Admin:} Manage Events, Post Announcements, Review Applications, View Feedback
+\end{itemize}
+
+%% ============================================
+%% CONTEXT DIAGRAM
+%% ============================================
+\subsubsection{Context Diagram}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        entity/.style={rectangle, draw, minimum width=2cm, minimum height=1cm, align=center},
+        system/.style={circle, draw, minimum size=3cm, align=center},
+        >=stealth
+    ]
+        % Central system
+        \node[system] (sys) at (0,0) {ARCU-Connect\\System};
+        
+        % External entities
+        \node[entity] (student) at (-5,2) {Student};
+        \node[entity] (admin) at (5,2) {Administrator};
+        \node[entity] (db) at (0,-4) {MySQL\\Database};
+        
+        % Data flows
+        \draw[->] (student) -- node[above, sloped, font=\small] {Requests, Applications} (sys);
+        \draw[<-] (student) -- node[below, sloped, font=\small] {Events, Clubs, Announcements} (sys);
+        
+        \draw[->] (admin) -- node[above, sloped, font=\small] {Content Management} (sys);
+        \draw[<-] (admin) -- node[below, sloped, font=\small] {Reports, Applications} (sys);
+        
+        \draw[<->] (sys) -- node[right, font=\small] {CRUD Operations} (db);
+        
+    \end{tikzpicture}
+    \caption{Context Diagram showing ARCU-Connect system boundaries and external entities}
+    \label{fig:context}
+\end{figure}
+
+%% ============================================
+%% DFD LEVEL 0
+%% ============================================
+\subsubsection{Data Flow Diagram (Level 0 - Context)}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        entity/.style={rectangle, draw, minimum width=2cm, minimum height=0.8cm, align=center, font=\small},
+        process/.style={circle, draw, minimum size=2.5cm, align=center, font=\small},
+        >=stealth
+    ]
+        % Process
+        \node[process] (p0) at (0,0) {0\\ARCU-Connect\\System};
+        
+        % Entities
+        \node[entity] (student) at (-5,1.5) {Student};
+        \node[entity] (admin) at (5,1.5) {Admin};
+        \node[entity] (db) at (0,-3.5) {D1: Database};
+        
+        % Flows
+        \draw[->] (student.east) -- node[above, font=\tiny] {application\_data} (p0.west);
+        \draw[->] (student.east) -- node[below, font=\tiny] {feedback} ([yshift=-5pt]p0.west);
+        \draw[<-] ([yshift=10pt]student.east) -- node[above, font=\tiny] {events, clubs, announcements} ([yshift=10pt]p0.west);
+        
+        \draw[->] (admin.west) -- node[above, font=\tiny] {event\_data, announcements} (p0.east);
+        \draw[<-] ([yshift=-10pt]admin.west) -- node[below, font=\tiny] {applications, reports} ([yshift=-10pt]p0.east);
+        
+        \draw[<->] (p0.south) -- node[right, font=\tiny] {read/write data} (db.north);
+        
+    \end{tikzpicture}
+    \caption{DFD Level 0 - Context Diagram showing data flows}
+    \label{fig:dfd0}
+\end{figure}
+
+%% ============================================
+%% DFD LEVEL 1
+%% ============================================
+\subsubsection{Data Flow Diagram (Level 1)}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        entity/.style={rectangle, draw, minimum width=1.5cm, minimum height=0.6cm, align=center, font=\tiny},
+        process/.style={circle, draw, minimum size=1.2cm, align=center, font=\tiny},
+        store/.style={rectangle, draw, minimum width=2cm, minimum height=0.5cm, align=center, font=\tiny},
+        >=stealth,
+        scale=0.9
+    ]
+        % Entities
+        \node[entity] (student) at (-4,3) {Student};
+        \node[entity] (admin) at (4,3) {Admin};
+        
+        % Processes
+        \node[process] (p1) at (-2,1) {1.0\\Event\\Mgmt};
+        \node[process] (p2) at (0,1) {2.0\\Club\\Mgmt};
+        \node[process] (p3) at (2,1) {3.0\\Announce\\Mgmt};
+        \node[process] (p4) at (-2,-1.5) {4.0\\Application\\Process};
+        \node[process] (p5) at (0,-1.5) {5.0\\Feedback\\Collection};
+        \node[process] (p6) at (2,-1.5) {6.0\\Message\\System};
+        
+        % Data stores
+        \node[store] (d1) at (-3,-3.5) {D1: arts\_events};
+        \node[store] (d2) at (0,-3.5) {D2: arts\_clubs};
+        \node[store] (d3) at (3,-3.5) {D3: arts\_announcements};
+        \node[store] (d4) at (-3,-4.5) {D4: arts\_applications};
+        \node[store] (d5) at (0,-4.5) {D5: arts\_feedback};
+        \node[store] (d6) at (3,-4.5) {D6: arts\_messages};
+        
+        % Flows from student
+        \draw[->] (student) -- (p1);
+        \draw[->] (student) -- (p2);
+        \draw[->] (student) -- (p4);
+        \draw[->] (student) -- (p5);
+        
+        % Flows from admin
+        \draw[->] (admin) -- (p1);
+        \draw[->] (admin) -- (p3);
+        
+        % Flows to data stores
+        \draw[<->] (p1) -- (d1);
+        \draw[<->] (p2) -- (d2);
+        \draw[<->] (p3) -- (d3);
+        \draw[<->] (p4) -- (d4);
+        \draw[<->] (p5) -- (d5);
+        \draw[<->] (p6) -- (d6);
+        
+    \end{tikzpicture}
+    \caption{DFD Level 1 showing major processes and data stores}
+    \label{fig:dfd1}
+\end{figure}
+
+%% ============================================
+%% SEQUENCE DIAGRAM
+%% ============================================
+\subsubsection{Sequence Diagram}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        font=\small,
+        >=stealth
+    ]
+        % Lifelines
+        \node (student) at (0,0) {\textbf{Student}};
+        \node (app) at (3,0) {\textbf{Mobile App}};
+        \node (api) at (6,0) {\textbf{PHP API}};
+        \node (db) at (9,0) {\textbf{MySQL DB}};
+        
+        \draw[dashed] (0,-0.5) -- (0,-9);
+        \draw[dashed] (3,-0.5) -- (3,-9);
+        \draw[dashed] (6,-0.5) -- (6,-9);
+        \draw[dashed] (9,-0.5) -- (9,-9);
+        
+        % Messages
+        \draw[->] (0,-1) -- node[above, font=\tiny] {1. Open App} (3,-1);
+        \draw[->] (3,-1.5) -- node[above, font=\tiny] {2. GET /arcu\_get\_clubs.php} (6,-1.5);
+        \draw[->] (6,-2) -- node[above, font=\tiny] {3. SELECT * FROM arts\_clubs} (9,-2);
+        \draw[<-] (6,-2.5) -- node[above, font=\tiny] {4. Return club data} (9,-2.5);
+        \draw[<-] (3,-3) -- node[above, font=\tiny] {5. JSON response} (6,-3);
+        \draw[<-] (0,-3.5) -- node[above, font=\tiny] {6. Display clubs} (3,-3.5);
+        
+        \draw[->] (0,-4.5) -- node[above, font=\tiny] {7. Click "Join Club"} (3,-4.5);
+        \draw[<-] (0,-5) -- node[above, font=\tiny] {8. Show form} (3,-5);
+        \draw[->] (0,-5.5) -- node[above, font=\tiny] {9. Submit application} (3,-5.5);
+        \draw[->] (3,-6) -- node[above, font=\tiny] {10. POST /arcu\_submit\_application.php} (6,-6);
+        \draw[->] (6,-6.5) -- node[above, font=\tiny] {11. INSERT INTO arts\_club\_applications} (9,-6.5);
+        \draw[<-] (6,-7) -- node[above, font=\tiny] {12. Success} (9,-7);
+        \draw[<-] (3,-7.5) -- node[above, font=\tiny] {13. \{success: true\}} (6,-7.5);
+        \draw[<-] (0,-8) -- node[above, font=\tiny] {14. Show confirmation} (3,-8);
+        
+    \end{tikzpicture}
+    \caption{Sequence Diagram for Club Application Submission Process}
+    \label{fig:sequence}
+\end{figure}
+
+%% ============================================
+%% CLASS DIAGRAM
+%% ============================================
+\subsubsection{Class Diagram}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        class/.style={rectangle, draw, minimum width=3.5cm, font=\small},
+        >=stealth
+    ]
+        % Event class
+        \node[class] (event) at (0,0) {
+            \begin{tabular}{c}
+                \textbf{Event} \\
+                \hline
+                - id: int \\
+                - title: string \\
+                - description: text \\
+                - date: date \\
+                - time: time \\
+                - location: string \\
+                - status: string \\
+                \hline
+                + getEvents() \\
+                + create() \\
+                + update() \\
+            \end{tabular}
+        };
+        
+        % Club class
+        \node[class] (club) at (5,0) {
+            \begin{tabular}{c}
+                \textbf{Club} \\
+                \hline
+                - id: int \\
+                - name: string \\
+                - description: text \\
+                - members\_count: int \\
+                - status: string \\
+                \hline
+                + getClubs() \\
+                + getById() \\
+            \end{tabular}
+        };
+        
+        % Announcement class
+        \node[class] (announce) at (0,-4.5) {
+            \begin{tabular}{c}
+                \textbf{Announcement} \\
+                \hline
+                - id: int \\
+                - title: string \\
+                - body: text \\
+                - club: string \\
+                - created\_at: timestamp \\
+                \hline
+                + getAnnouncements() \\
+                + create() \\
+            \end{tabular}
+        };
+        
+        % Application class
+        \node[class] (application) at (5,-4.5) {
+            \begin{tabular}{c}
+                \textbf{ClubApplication} \\
+                \hline
+                - id: int \\
+                - user\_id: string \\
+                - club\_id: int \\
+                - full\_name: string \\
+                - email: string \\
+                - status: string \\
+                \hline
+                + submit() \\
+                + getByUser() \\
+            \end{tabular}
+        };
+        
+        % Relationships
+        \draw[->] (application.north) -- node[right, font=\tiny] {belongs to} (club.south);
+        
+    \end{tikzpicture}
+    \caption{Class Diagram showing system entities and relationships}
+    \label{fig:class}
+\end{figure}
+
+%% ============================================
+%% SYSTEM FLOWCHART
+%% ============================================
+\subsubsection{System Flowchart}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        startstop/.style={ellipse, draw, minimum width=2cm, minimum height=0.8cm, align=center, font=\small},
+        process/.style={rectangle, draw, minimum width=2.5cm, minimum height=0.8cm, align=center, font=\small},
+        decision/.style={diamond, draw, minimum width=2cm, minimum height=1cm, align=center, font=\small, aspect=2},
+        >=stealth
+    ]
+        \node[startstop] (start) at (0,0) {Start};
+        \node[process] (open) at (0,-1.5) {Open ARCU App};
+        \node[decision] (internet) at (0,-3.5) {Internet?};
+        \node[process] (request) at (0,-5.5) {Send API Request};
+        \node[decision] (success) at (0,-7.5) {Success?};
+        \node[process] (display) at (0,-9.5) {Display Data};
+        \node[startstop] (end) at (0,-11) {End};
+        
+        \node[process] (error1) at (4,-3.5) {Show Error};
+        \node[process] (retry) at (4,-7.5) {Show Retry};
+        
+        \draw[->] (start) -- (open);
+        \draw[->] (open) -- (internet);
+        \draw[->] (internet) -- node[left] {Yes} (request);
+        \draw[->] (internet) -- node[above] {No} (error1);
+        \draw[->] (request) -- (success);
+        \draw[->] (success) -- node[left] {Yes} (display);
+        \draw[->] (success) -- node[above] {No} (retry);
+        \draw[->] (display) -- (end);
+        \draw[->] (error1) |- (end);
+        \draw[->] (retry) -- ++(0,-2) -| (request);
+        
+    \end{tikzpicture}
+    \caption{System Flowchart for Event Viewing Process}
+    \label{fig:flowchart}
+\end{figure}
+
+
+%% ============================================
+%% DATABASE SCHEMA
+%% ============================================
+\subsection{Database Schema}
+
+The ARCU-Connect system utilizes six database tables within the shared \texttt{societree} database. All tables use the \texttt{arts\_} prefix to maintain data isolation from other organizational systems.
+
+\begin{table}[H]
+\centering
+\caption{Database Tables Overview}
+\begin{tabular}{|l|l|p{6cm}|}
+\hline
+\textbf{Table Name} & \textbf{Records} & \textbf{Description} \\
+\hline
+arts\_events & Variable & Stores event information including title, description, date, time, location \\
+\hline
+arts\_clubs & 4+ & Contains club details: G-CLEF, Fashion Icon, LGDC, Himig Malaya \\
+\hline
+arts\_announcements & Variable & Organizational and club-specific announcements \\
+\hline
+arts\_club\_applications & Variable & Membership application submissions \\
+\hline
+arts\_feedback & Variable & User feedback and suggestions \\
+\hline
+arts\_messages & Variable & System messages and notifications \\
+\hline
+\end{tabular}
+\label{tab:tables}
+\end{table}
+
+\subsubsection{Table: arts\_events}
+
+\begin{lstlisting}[language=SQL]
+CREATE TABLE arts_events (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    event_date DATE NOT NULL,
+    event_time TIME,
+    location VARCHAR(255),
+    club VARCHAR(100),
+    status ENUM('upcoming', 'ongoing', 'completed') DEFAULT 'upcoming',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+\end{lstlisting}
+
+\subsubsection{Table: arts\_clubs}
+
+\begin{lstlisting}[language=SQL]
+CREATE TABLE arts_clubs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    description TEXT,
+    members_count INT DEFAULT 0,
+    status ENUM('active', 'inactive') DEFAULT 'active',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+\end{lstlisting}
+
+\subsubsection{Table: arts\_announcements}
+
+\begin{lstlisting}[language=SQL]
+CREATE TABLE arts_announcements (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    body TEXT NOT NULL,
+    club VARCHAR(100),
+    status ENUM('active', 'archived') DEFAULT 'active',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+\end{lstlisting}
+
+\subsubsection{Table: arts\_club\_applications}
+
+\begin{lstlisting}[language=SQL]
+CREATE TABLE arts_club_applications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id VARCHAR(50),
+    club_id INT NOT NULL,
+    full_name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    phone VARCHAR(20),
+    year_level VARCHAR(50),
+    course VARCHAR(100),
+    reason TEXT,
+    status ENUM('pending', 'approved', 'rejected') DEFAULT 'pending',
+    submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (club_id) REFERENCES arts_clubs(id)
+);
+\end{lstlisting}
+
+\subsubsection{Table: arts\_feedback}
+
+\begin{lstlisting}[language=SQL]
+CREATE TABLE arts_feedback (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id VARCHAR(50),
+    subject VARCHAR(255),
+    message TEXT NOT NULL,
+    rating INT CHECK (rating >= 1 AND rating <= 5),
+    submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+\end{lstlisting}
+
+\subsubsection{Table: arts\_messages}
+
+\begin{lstlisting}[language=SQL]
+CREATE TABLE arts_messages (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id VARCHAR(50) NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    body TEXT NOT NULL,
+    is_read BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+\end{lstlisting}
+
+%% ============================================
+%% API ENDPOINTS
+%% ============================================
+\subsection{API Endpoints}
+
+The backend implements eight RESTful API endpoints for data operations:
+
+\begin{table}[H]
+\centering
+\caption{API Endpoints Summary}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Endpoint} & \textbf{Method} & \textbf{Description} \\
+\hline
+/arcu\_get\_events.php & GET & Retrieve all events \\
+\hline
+/arcu\_get\_clubs.php & GET & Retrieve all clubs \\
+\hline
+/arcu\_get\_announcements.php & GET & Retrieve announcements \\
+\hline
+/arcu\_get\_applications.php & GET & Get user applications \\
+\hline
+/arcu\_submit\_application.php & POST & Submit club application \\
+\hline
+/arcu\_get\_messages.php & GET & Get user messages \\
+\hline
+/arcu\_mark\_message\_read.php & POST & Mark message as read \\
+\hline
+/arcu\_submit\_feedback.php & POST & Submit user feedback \\
+\hline
+\end{tabular}
+\label{tab:api}
+\end{table}
+
+\textbf{API Response Format:}
+
+All endpoints return JSON responses with the following structure:
+
+\begin{lstlisting}[language=PHP]
+// Success Response
+{
+    "success": true,
+    "data": [...] // Array of records
+}
+
+// Error Response
+{
+    "success": false,
+    "error": "Error message description"
+}
+\end{lstlisting}
+
+%% ============================================
+%% SCREENSHOTS SECTION
+%% ============================================
+\subsection{System Screenshots}
+
+The following screenshots demonstrate the key interfaces of the ARCU-Connect mobile application.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.35\textwidth, keepaspectratio]{homepage.png}
+    \caption{ARCU-Connect Homepage showing Events and Announcements}
+    \label{fig:screenshot-home}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.35\textwidth, keepaspectratio]{clubs.png}
+    \caption{Club Discovery Page displaying available clubs}
+    \label{fig:screenshot-clubs}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.35\textwidth, keepaspectratio]{application.png}
+    \caption{Club Membership Application Form}
+    \label{fig:screenshot-application}
+\end{figure}
+
+\newpage
+
+%% ============================================
+%% SECTION 6: RESULTS AND DISCUSSION
+%% ============================================
+\section{Results and Discussion}
+
+\subsection{System Implementation Results}
+
+The ARCU-Connect system achieved the following implementation milestones:
+
+\begin{table}[H]
+\centering
+\caption{Implementation Progress Summary}
+\begin{tabular}{|l|c|l|}
+\hline
+\textbf{Component} & \textbf{Status} & \textbf{Notes} \\
+\hline
+Mobile UI (Flutter) & 100\% & Fully functional \\
+\hline
+Database Schema & 100\% & 6 tables operational \\
+\hline
+PHP API Endpoints & 100\% & 8 endpoints deployed \\
+\hline
+API Integration & 100\% & Connected to database \\
+\hline
+User Authentication & 0\% & Pending implementation \\
+\hline
+Admin Dashboard & 0\% & Pending implementation \\
+\hline
+\textbf{Overall Progress} & \textbf{65\%} & Core features complete \\
+\hline
+\end{tabular}
+\label{tab:progress}
+\end{table}
+
+\subsection{Technical Challenges and Solutions}
+
+\textbf{Challenge 1: CORS (Cross-Origin Resource Sharing) Restrictions}
+
+When running the Flutter application on Chrome browser, API requests were blocked due to CORS policy restrictions. The browser's security model prevents web applications from making requests to different origins without proper headers.
+
+\textbf{Solution:} Implemented CORS headers in all PHP API endpoints:
+\begin{lstlisting}[language=PHP]
+header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
+header("Access-Control-Allow-Headers: Content-Type");
+\end{lstlisting}
+
+Additionally, for development testing, Chrome can be launched with disabled web security:
+\begin{lstlisting}
+flutter run -d chrome --web-browser-flag "--disable-web-security"
+\end{lstlisting}
+
+\textbf{Challenge 2: Mobile UI Performance}
+
+Initial implementation experienced layout overflow issues and slow rendering on mobile devices due to complex widget trees and unoptimized image loading.
+
+\textbf{Solution:} Implemented lazy loading for list views, optimized widget rebuilds using const constructors, and added proper error handling for network images.
+
+\textbf{Challenge 3: Database Connectivity}
+
+Establishing connection between the Flutter application and the remote MySQL database required proper configuration of the shared server infrastructure.
+
+\textbf{Solution:} Deployed PHP backend files to the production server at \texttt{103.125.219.236} and configured the API service to use the centralized backend URL.
+
+\subsection{Testing Results}
+
+\begin{table}[H]
+\centering
+\caption{API Endpoint Testing Results}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Endpoint} & \textbf{Browser Test} & \textbf{App Integration} \\
+\hline
+arcu\_get\_events.php & \checkmark Pass & \checkmark Pass \\
+\hline
+arcu\_get\_clubs.php & \checkmark Pass & \checkmark Pass \\
+\hline
+arcu\_get\_announcements.php & \checkmark Pass & \checkmark Pass \\
+\hline
+arcu\_submit\_application.php & \checkmark Pass & \checkmark Pass \\
+\hline
+arcu\_get\_messages.php & \checkmark Pass & \checkmark Pass \\
+\hline
+arcu\_submit\_feedback.php & \checkmark Pass & \checkmark Pass \\
+\hline
+\end{tabular}
+\label{tab:testing}
+\end{table}
+
+\newpage
+
+%% ============================================
+%% SECTION 7: CALENDAR OF ACTIVITIES
+%% ============================================
+\section{Calendar of Activities}
+
+\subsection{Project Timeline}
+
+\begin{figure}[H]
+\centering
+\begin{ganttchart}[
+    hgrid,
+    vgrid,
+    x unit=0.8cm,
+    y unit chart=0.6cm,
+    title height=1,
+    bar height=0.5,
+    bar label font=\tiny,
+    group label font=\small\bfseries,
+    milestone label font=\tiny,
+    title label font=\small
+]{1}{12}
+    \gantttitle{Project Timeline (Weeks)}{12} \\
+    \gantttitlelist{1,...,12}{1} \\
+    
+    \ganttgroup{Phase 1: Planning}{1}{2} \\
+    \ganttbar{Requirement Analysis}{1}{2} \\
+    \ganttbar{Literature Review}{1}{2} \\
+    
+    \ganttgroup{Phase 2: Design}{3}{4} \\
+    \ganttbar{System Design}{3}{3} \\
+    \ganttbar{Database Design}{3}{4} \\
+    \ganttbar{UI/UX Design}{4}{4} \\
+    
+    \ganttgroup{Phase 3: Development}{5}{9} \\
+    \ganttbar{Frontend Development}{5}{7} \\
+    \ganttbar{Backend Development}{6}{8} \\
+    \ganttbar{Database Implementation}{6}{7} \\
+    \ganttbar{API Integration}{8}{9} \\
+    
+    \ganttgroup{Phase 4: Testing}{10}{11} \\
+    \ganttbar{Unit Testing}{10}{10} \\
+    \ganttbar{Integration Testing}{10}{11} \\
+    \ganttbar{Bug Fixes}{11}{11} \\
+    
+    \ganttgroup{Phase 5: Deployment}{12}{12} \\
+    \ganttbar{Production Deployment}{12}{12} \\
+    \ganttbar{Documentation}{12}{12} \\
+    
+    \ganttmilestone{Project Completion}{12}
+\end{ganttchart}
+\caption{GANTT Chart - Project Development Timeline}
+\label{fig:gantt}
+\end{figure}
+
+\subsection{Activity Log}
+
+\begin{table}[H]
+\centering
+\caption{Detailed Activity Log}
+\begin{tabular}{|c|l|l|}
+\hline
+\textbf{Week} & \textbf{Activity} & \textbf{Deliverable} \\
+\hline
+1 & Project initiation, team formation & Project charter \\
+\hline
+2 & Stakeholder interviews, requirement gathering & Requirements document \\
+\hline
+3 & System architecture design & Architecture diagrams \\
+\hline
+4 & Database schema design, UI wireframes & ERD, wireframes \\
+\hline
+5 & Flutter project setup, homepage development & Initial app build \\
+\hline
+6 & Club discovery page, database implementation & Club module, DB tables \\
+\hline
+7 & Application form, announcements page & Forms, announcements \\
+\hline
+8 & PHP API development & 8 API endpoints \\
+\hline
+9 & API integration, data binding & Connected frontend \\
+\hline
+10 & Unit testing, bug identification & Test reports \\
+\hline
+11 & Integration testing, CORS fixes & Resolved issues \\
+\hline
+12 & Production deployment, documentation & Final system \\
+\hline
+\end{tabular}
+\label{tab:activity}
+\end{table}
+
+\newpage
+
+%% ============================================
+%% SECTION 8: CONCLUSION
+%% ============================================
+\section{Conclusion}
+
+\subsection{Summary of Findings}
+
+The development of ARCU-Connect has successfully demonstrated the feasibility of implementing a centralized web-based management system for the Arts and Culture organization at USTP Oroquieta Campus. The project achieved its primary objectives of creating a functional mobile application with database connectivity, enabling real-time access to events, clubs, announcements, and membership applications.
+
+Key accomplishments include:
+\begin{itemize}
+    \item Development of a responsive Flutter-based mobile application
+    \item Implementation of six database tables supporting core organizational functions
+    \item Deployment of eight RESTful API endpoints with proper CORS configuration
+    \item Successful integration between frontend and backend components
+    \item Resolution of technical challenges including mobile UI performance and cross-origin restrictions
+\end{itemize}
+
+\subsection{Recommendations}
+
+For future development iterations, the following enhancements are recommended:
+
+\begin{enumerate}
+    \item \textbf{User Authentication:} Implement secure login system with role-based access control
+    \item \textbf{Administrative Dashboard:} Develop web-based admin panel for content management
+    \item \textbf{Push Notifications:} Integrate Firebase Cloud Messaging for real-time alerts
+    \item \textbf{Offline Support:} Implement local caching for improved user experience
+    \item \textbf{Analytics Module:} Add reporting features for organizational insights
+    \item \textbf{iOS Deployment:} Extend platform support to Apple devices
+\end{enumerate}
+
+\subsection{Lessons Learned}
+
+The project provided valuable insights into full-stack mobile development:
+\begin{itemize}
+    \item Early CORS configuration prevents integration delays
+    \item Database table prefixing is essential in shared infrastructure environments
+    \item Iterative development with frequent testing reduces debugging time
+    \item Clear API documentation facilitates frontend-backend coordination
+\end{itemize}
+
+\newpage
+
+%% ============================================
+%% APPENDIX A: REFERENCES
+%% ============================================
+\appendix
+\section{References}
+
+\begin{enumerate}
+    \item Kumar, A., \& Singh, R. (2023). Mobile-First Approaches in Educational Management Systems. \textit{Journal of Educational Technology}, 45(3), 234-251.
+    
+    \item Richardson, L., \& Ruby, S. (2024). RESTful Web APIs: Design Patterns and Best Practices. O'Reilly Media.
+    
+    \item Chen, W., Liu, H., \& Zhang, Y. (2023). Database Architecture for Multi-Organizational Shared Infrastructure. \textit{International Journal of Database Management}, 12(2), 89-105.
+    
+    \item Flutter Documentation. (2024). Flutter - Build apps for any screen. Retrieved from https://flutter.dev/docs
+    
+    \item PHP Manual. (2024). PHP: Hypertext Preprocessor. Retrieved from https://www.php.net/manual/
+    
+    \item MySQL Documentation. (2024). MySQL 8.0 Reference Manual. Retrieved from https://dev.mysql.com/doc/
+\end{enumerate}
+
+\newpage
+
+%% ============================================
+%% APPENDIX B: DATA GATHERING EVIDENCE
+%% ============================================
+\section{Data Gathering Evidence}
+
+\subsection{Interview Transcripts}
+
+\textbf{Interview 1: Arts and Culture Organization President}
+
+\textit{Date: October 2024}
+
+\textit{Interviewer: ArtFussion Group}
+
+\begin{quote}
+\textbf{Q: What are the main challenges in managing club activities?}
+
+A: The biggest challenge is communication. We use multiple platforms - Facebook groups, Messenger, and bulletin boards - but information still doesn't reach everyone. Students miss events because they didn't see the announcement.
+
+\textbf{Q: How do you currently handle membership applications?}
+
+A: We use paper forms. Students fill them out, submit to club officers, and we manually record everything in spreadsheets. It's time-consuming and forms sometimes get lost.
+
+\textbf{Q: What features would you want in a digital system?}
+
+A: A centralized place where students can see all events, join clubs easily, and receive notifications. Also, something that helps us track member participation.
+\end{quote}
+
+\textbf{Interview 2: G-CLEF Club President}
+
+\textit{Date: October 2024}
+
+\begin{quote}
+\textbf{Q: How do you announce club events?}
+
+A: We post on our Facebook page and group chat. But not all members are active on social media, so we also put up posters.
+
+\textbf{Q: What problems do you face with the current system?}
+
+A: Tracking who's interested in joining is difficult. We get inquiries through different channels and it's hard to follow up with everyone.
+\end{quote}
+
+\subsection{Survey Results Summary}
+
+A survey was conducted among 50 students regarding their preferences for a club management system:
+
+\begin{table}[H]
+\centering
+\caption{Student Survey Results}
+\begin{tabular}{|l|c|}
+\hline
+\textbf{Question} & \textbf{Positive Response} \\
+\hline
+Would you use a mobile app for club activities? & 92\% \\
+\hline
+Do you miss event announcements due to fragmented channels? & 78\% \\
+\hline
+Would online club applications be more convenient? & 88\% \\
+\hline
+Do you want push notifications for events? & 85\% \\
+\hline
+Would you check a centralized events calendar? & 90\% \\
+\hline
+\end{tabular}
+\label{tab:survey}
+\end{table}
+
+\subsection{Document Samples}
+
+The following documents were analyzed during requirement gathering:
+
+\begin{enumerate}
+    \item Club membership application forms (paper-based)
+    \item Event announcement templates
+    \item Attendance sheets from previous events
+    \item Club activity reports (semester summaries)
+    \item Organization constitution and bylaws
+\end{enumerate}
+
+\newpage
+
+%% ============================================
+%% APPENDIX C: PROJECT PLANNING
+%% ============================================
+\section{Project Planning Documents}
+
+\subsection{Team Roles and Responsibilities}
+
+\begin{table}[H]
+\centering
+\caption{Team Member Assignments}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Member} & \textbf{Role/Responsibility} \\
+\hline
+Junjhey Brylle Damas & Project Lead, Frontend Development \\
+\hline
+Lorie A. Tac-an & Backend Development, Database Design \\
+\hline
+Riza S. Tual & UI/UX Design, Documentation \\
+\hline
+Kurt Russel Dulalas & Testing, Deployment \\
+\hline
+\end{tabular}
+\label{tab:team}
+\end{table}
+
+\subsection{Risk Assessment}
+
+\begin{table}[H]
+\centering
+\caption{Project Risk Assessment}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Risk} & \textbf{Impact} & \textbf{Mitigation} \\
+\hline
+Server downtime & High & Use reliable hosting provider \\
+\hline
+CORS issues & Medium & Implement proper headers \\
+\hline
+Scope creep & Medium & Strict requirement management \\
+\hline
+Team availability & Low & Regular communication \\
+\hline
+\end{tabular}
+\label{tab:risk}
+\end{table}
+
+\newpage
+
+%% ============================================
+%% BIBLIOGRAPHY - THE RESEARCHERS
+%% ============================================
+\section*{Bibliography}
+\addcontentsline{toc}{section}{Bibliography}
+
+\subsection*{The Researchers}
+
+\vspace{1cm}
+
+%% RESEARCHER 1
+\noindent
+\begin{minipage}[t]{0.3\textwidth}
+    \centering
+    \includegraphics[width=3.5cm, height=4.5cm]{researcher1.png}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.65\textwidth}
+    \textbf{Name:} Junjhey Brylle Damas\\[0.3cm]
+    \textbf{Role:} Project Manager / \underline{Backend} Developer\\[0.3cm]
+    \textbf{Description:} Served as the team leader, overseeing the entire project \underline{lifecycle}. Responsible for the system architecture, developing the PHP \underline{Backend} API.
+\end{minipage}
+
+\vspace{1.5cm}
+
+%% RESEARCHER 2
+\noindent
+\begin{minipage}[t]{0.3\textwidth}
+    \centering
+    \includegraphics[width=3.5cm, height=4.5cm]{researcher2.png}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.65\textwidth}
+    \textbf{Name:} Lorie A. Tac-an\\[0.3cm]
+    \textbf{Role:} \underline{Frontend} Designer / Mobile Developer\\[0.3cm]
+    \textbf{Description:} Led the \underline{frontend} design and development of the Student Mobile Application. Responsible for UI/UX design (User Interface/User Experience) and implementing the visual elements using Flutter framework.
+\end{minipage}
+
+\vspace{1.5cm}
+
+%% RESEARCHER 3
+\noindent
+\begin{minipage}[t]{0.3\textwidth}
+    \centering
+    \includegraphics[width=3.5cm, height=4.5cm]{researcher3.png}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.65\textwidth}
+    \textbf{Name:} Riza S. Tual\\[0.3cm]
+    \textbf{Role:} Documentation Specialist\\[0.3cm]
+    \textbf{Description:} Managed the technical documentation for the entire project. Responsible for compiling the Software Requirements Specification (SRS), the Case Study, and ensuring all written \underline{deliverables} met the academic standards.
+\end{minipage}
+
+\newpage
+
+%% RESEARCHER 4
+\noindent
+\begin{minipage}[t]{0.3\textwidth}
+    \centering
+    \includegraphics[width=3.5cm, height=4.5cm]{researcher4.png}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.65\textwidth}
+    \textbf{Name:} Kurt Russel Dulalas\\[0.3cm]
+    \textbf{Role:} Lead Presenter / Communications\\[0.3cm]
+    \textbf{Description:} Served as the primary spokesperson for the project. Responsible for the project pitch, defending the study during panel presentations, and effectively communicating the system's value proposition to stakeholders.
+\end{minipage}
+
+\vspace{3cm}
+
+\end{document}

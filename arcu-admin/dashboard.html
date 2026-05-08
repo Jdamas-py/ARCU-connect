@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARCU – Club Dashboard</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .club-header { background: linear-gradient(135deg, #8B1538, #C0392B); color: white; padding: 20px 28px; display: flex; align-items: center; justify-content: space-between; }
+    .club-badge { background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.3); border-radius: 6px; padding: 4px 12px; font-size: 12px; font-weight: 700; }
+    .tab-bar { display: flex; gap: 4px; background: #fff; border-bottom: 2px solid #e2e8f0; padding: 0 24px; }
+    .tab { padding: 14px 20px; font-size: 14px; font-weight: 600; color: #718096; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+    .tab.active { color: #8B1538; border-bottom-color: #8B1538; }
+    .tab-content { padding: 24px; }
+    .hidden { display: none; }
+    .stat-row { display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+    .stat-box { flex: 1; min-width: 120px; background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+    .stat-box .val { font-size: 28px; font-weight: 800; color: #8B1538; }
+    .stat-box .lbl { font-size: 12px; color: #718096; margin-top: 4px; }
+    .app-card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+    .app-card-row { display: flex; align-items: flex-start; gap: 14px; }
+    .app-avatar { width: 42px; height: 42px; border-radius: 50%; background: #fce4ec; color: #8B1538; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; flex-shrink: 0; }
+    .app-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .filter-chips { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .chip { padding: 6px 16px; border-radius: 20px; border: 1px solid #e2e8f0; background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; color: #718096; transition: all .15s; }
+    .chip.active { background: #8B1538; color: #fff; border-color: #8B1538; }
+    .chip-shortlisted.active { background: #7B3F00; border-color: #7B3F00; }
+    .badge-shortlisted { background: #FFF3E0; color: #7B3F00; }
+    .badge-accepted { background: #D4EDDA; color: #155724; }
+    .audition-photo { max-width: 100%; max-height: 260px; border-radius: 10px; margin-top: 10px; object-fit: contain; border: 1px solid #e2e8f0; }
+    .audition-section { margin-top: 12px; padding: 12px; background: #f9fafb; border-radius: 10px; border: 1px solid #e2e8f0; }
+    .audition-section label { font-size: 11px; font-weight: 700; color: #718096; text-transform: uppercase; letter-spacing: .5px; }
+    .star-row { display: flex; gap: 4px; align-items: center; }
+    .star { font-size: 24px; cursor: pointer; color: #CBD5E0; transition: color .1s; user-select: none; line-height: 1; }
+    .star.filled { color: #F6C90E; }
+    .star:hover { color: #F6C90E; }
+    .f2f-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 300; align-items: center; justify-content: center; }
+    .f2f-modal-overlay.open { display: flex; }
+    .f2f-modal { background: #fff; border-radius: 20px; padding: 32px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+    .f2f-modal h3 { font-size: 18px; margin-bottom: 4px; }
+    .f2f-modal .subtitle { font-size: 13px; color: #718096; margin-bottom: 20px; }
+    .f2f-section-label { font-size: 12px; font-weight: 700; color: #718096; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; }
+    .f2f-textarea { width: 100%; padding: 10px 14px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 14px; resize: vertical; font-family: inherit; box-sizing: border-box; }
+    .f2f-textarea:focus { outline: none; border-color: #8B1538; }
+    .criteria-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .criteria-row input[type="text"] { flex: 1; padding: 8px 12px; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 13px; }
+    .criteria-row input[type="text"]:focus { outline: none; border-color: #8B1538; }
+    .add-criterion-btn { background: #f0f4ff; color: #3B5BDB; border: 1.5px dashed #3B5BDB; border-radius: 8px; padding: 8px 16px; font-size: 13px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 4px; }
+    .add-criterion-btn:hover { background: #e0e8ff; }
+    .f2f-decision-row { display: flex; gap: 12px; margin-top: 24px; }
+    .f2f-decision-row button { flex: 1; padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; border: none; transition: opacity .15s; }
+    .f2f-decision-row button:hover { opacity: .85; }
+    .btn-f2f-accept { background: #38A169; color: #fff; }
+    .btn-f2f-reject { background: #E53E3E; color: #fff; }
+  </style>
+</head>
+<body style="background:#F5F7FA;margin:0;font-family:'Segoe UI',sans-serif;">
+
+<!-- F2F Rating Modal -->
+<div class="f2f-modal-overlay" id="f2fModalOverlay">
+  <div class="f2f-modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+      <h3 id="f2fModalTitle">Rate F2F Audition</h3>
+      <button onclick="closeF2FModal()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#718096;">✕</button>
+    </div>
+    <div class="subtitle" id="f2fModalSubtitle"></div>
+
+    <!-- LGDC: comment only -->
+    <div id="f2fSectionLGDC" class="hidden">
+      <div class="f2f-section-label">Notes on performance style (hip-hop, contemporary, etc.)</div>
+      <textarea id="f2fCommentLGDC" class="f2f-textarea" rows="4" placeholder="Enter performance notes..."></textarea>
+    </div>
+
+    <!-- Himig Malaya: comment only -->
+    <div id="f2fSectionHimig" class="hidden">
+      <div class="f2f-section-label">Voice classification and notes</div>
+      <textarea id="f2fCommentHimig" class="f2f-textarea" rows="4" placeholder="e.g., Soprano, Alto, Tenor, Baritone, Bass — and any additional notes..."></textarea>
+    </div>
+
+    <!-- G-Clef: star rating + comment -->
+    <div id="f2fSectionGClef" class="hidden">
+      <div class="f2f-section-label" style="margin-bottom:10px;">Overall Rating</div>
+      <div class="star-row" id="gclefStars" data-rating="0">
+        <span class="star" data-val="1" onclick="setStarRating('gclefStars',1)">★</span>
+        <span class="star" data-val="2" onclick="setStarRating('gclefStars',2)">★</span>
+        <span class="star" data-val="3" onclick="setStarRating('gclefStars',3)">★</span>
+        <span class="star" data-val="4" onclick="setStarRating('gclefStars',4)">★</span>
+        <span class="star" data-val="5" onclick="setStarRating('gclefStars',5)">★</span>
+        <span id="gclefStarsLabel" style="font-size:13px;color:#718096;margin-left:8px;"></span>
+      </div>
+      <div class="f2f-section-label" style="margin-top:16px;">Performance Notes</div>
+      <textarea id="f2fCommentGClef" class="f2f-textarea" rows="3" placeholder="Enter performance notes..."></textarea>
+    </div>
+
+    <!-- Fashion Icon: criteria rows + comment -->
+    <div id="f2fSectionFashion" class="hidden">
+      <div class="f2f-section-label" style="margin-bottom:10px;">Scoring Criteria</div>
+      <div id="fashionCriteriaRows"></div>
+      <button class="add-criterion-btn" onclick="addCriterionRow()">+ Add Criterion</button>
+      <div class="f2f-section-label" style="margin-top:16px;">Overall Comments</div>
+      <textarea id="f2fCommentFashion" class="f2f-textarea" rows="3" placeholder="Overall comments..."></textarea>
+    </div>
+
+    <div class="f2f-decision-row">
+      <button class="btn-f2f-reject" onclick="submitF2FDecision('rejected')">✗ Reject</button>
+      <button class="btn-f2f-accept" onclick="submitF2FDecision('accepted')">✓ Accept</button>
+    </div>
+  </div>
+</div>
+
+<!-- Club header -->
+<div class="club-header">
+  <div>
+    <div style="font-size:18px;font-weight:700;" id="clubTitle">Loading...</div>
+    <div style="font-size:12px;opacity:.7;" id="roleLabel">ADMIN DASHBOARD</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <span class="club-badge" id="clubBadge">–</span>
+    <span id="adminName" style="font-size:13px;opacity:.85;"></span>
+    <button onclick="doLogout()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:white;padding:7px 16px;border-radius:6px;cursor:pointer;font-size:13px;">Logout</button>
+  </div>
+</div>
+
+<!-- Tab bar -->
+<div class="tab-bar">
+  <div class="tab active" onclick="showTab('overview')">📊 Overview</div>
+  <div class="tab" onclick="showTab('applications')">📋 Applications</div>
+  <div class="tab" onclick="showTab('members')">👥 Members</div>
+  <div class="tab" onclick="showTab('announcements')">📢 Announcements</div>
+  <div class="tab" onclick="showTab('events')">📅 Events</div>
+</div>
+
+<div class="tab-content">
+
+  <!-- OVERVIEW -->
+  <div id="tab-overview">
+    <div class="stat-row" id="statsRow"></div>
+    <h3 style="margin-bottom:12px;">Recent Pending Applications</h3>
+    <div id="recentApps"></div>
+  </div>
+
+  <!-- APPLICATIONS -->
+  <div id="tab-applications" class="hidden">
+    <div class="filter-chips">
+      <div class="chip active"           onclick="setAppFilter('all',this)">All</div>
+      <div class="chip"                  onclick="setAppFilter('pending',this)">Pending</div>
+      <div class="chip chip-shortlisted" onclick="setAppFilter('shortlisted',this)">Shortlisted</div>
+      <div class="chip"                  onclick="setAppFilter('accepted',this)">Accepted</div>
+      <div class="chip"                  onclick="setAppFilter('rejected',this)">Rejected</div>
+    </div>
+    <div id="appsList"></div>
+  </div>
+
+  <!-- MEMBERS -->
+  <div id="tab-members" class="hidden">
+    <div id="membersList"></div>
+  </div>
+
+  <!-- ANNOUNCEMENTS -->
+  <div id="tab-announcements" class="hidden">
+    <button class="btn btn-primary" style="margin-bottom:16px;" onclick="showAnnForm()">+ New Announcement</button>
+    <div id="annForm" class="hidden" style="background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.06);">
+      <input type="text" id="annTitle" placeholder="Title" style="width:100%;padding:10px;border:1.5px solid #e2e8f0;border-radius:8px;margin-bottom:10px;box-sizing:border-box;font-size:14px;" />
+      <textarea id="annContent" rows="3" placeholder="Content..." style="width:100%;padding:10px;border:1.5px solid #e2e8f0;border-radius:8px;margin-bottom:10px;box-sizing:border-box;font-size:14px;resize:vertical;"></textarea>
+      <select id="annPriority" style="padding:8px;border:1.5px solid #e2e8f0;border-radius:8px;margin-bottom:10px;font-size:14px;">
+        <option value="normal">Normal</option>
+        <option value="high">High / Urgent</option>
+      </select>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-outline" onclick="hideAnnForm()">Cancel</button>
+        <button class="btn btn-primary" onclick="postAnnouncement()">Post</button>
+      </div>
+    </div>
+    <div id="annList"></div>
+  </div>
+
+  <!-- EVENTS -->
+  <div id="tab-events" class="hidden">
+    <button class="btn btn-primary" style="margin-bottom:16px;" onclick="showEventForm()">+ New Event</button>
+    <div id="eventForm" class="hidden" style="background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.06);">
+      <input type="text" id="evTitle" placeholder="Event Title" style="width:100%;padding:10px;border:1.5px solid #e2e8f0;border-radius:8px;margin-bottom:10px;box-sizing:border-box;font-size:14px;" />
+      <textarea id="evDesc" rows="2" placeholder="Description..." style="width:100%;padding:10px;border:1.5px solid #e2e8f0;border-radius:8px;margin-bottom:10px;box-sizing:border-box;font-size:14px;resize:vertical;"></textarea>
+      <div style="display:flex;gap:10px;margin-bottom:10px;">
+        <input type="date" id="evDate" style="flex:1;padding:8px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:14px;" />
+        <input type="text" id="evLocation" placeholder="Location" style="flex:2;padding:8px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:14px;" />
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-outline" onclick="hideEventForm()">Cancel</button>
+        <button class="btn btn-primary" onclick="postEvent()">Create</button>
+      </div>
+    </div>
+    <div id="eventsList"></div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+  import { requireAuth, logout } from "./js/auth.js";
+  import { db } from "./js/firebase-config.js";
+  import {
+    collection, getDocs, doc, updateDoc, addDoc, deleteDoc,
+    query, where, serverTimestamp, increment
+  } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+  import { sendPushToAllStudents, sendPushToUser } from "./js/onesignal.js";
+
+  window.doLogout = logout;
+
+  let assignedClubId   = null;
+  let assignedClubName = null;
+  let currentAppFilter = "all";
+  let allApps          = [];
+
+  // F2F modal state
+  let f2fAppId     = null;
+  let f2fStudentId = null;
+  let f2fClubType  = "other"; // "lgdc" | "himig" | "gclef" | "fashion" | "other"
+
+  requireAuth(async (user, userData) => {
+    assignedClubId   = userData.assignedClubId  || null;
+    assignedClubName = userData.assignedClub    || "No Club Assigned";
+
+    document.getElementById("adminName").textContent  = userData.fullName || user.email;
+    document.getElementById("clubTitle").textContent  = assignedClubName;
+    document.getElementById("clubBadge").textContent  = assignedClubName;
+    document.getElementById("roleLabel").textContent  = (userData.role || "admin").toUpperCase() + " DASHBOARD";
+
+    console.log("🔍 assignedClubId:", assignedClubId, "| assignedClub:", assignedClubName);
+
+    if (!assignedClubId && !assignedClubName) {
+      document.getElementById("tab-overview").innerHTML = `
+        <div style="text-align:center;padding:60px 20px;">
+          <div style="font-size:48px;">⚠️</div>
+          <h3>No Club Assigned</h3>
+          <p style="color:#718096;">Contact the Super Admin to assign you to a club.</p>
+        </div>`;
+      return;
+    }
+
+    // Detect club type for F2F modal
+    const cn = assignedClubName.toLowerCase();
+    if (cn.includes("lgdc") || cn.includes("league of great dance")) f2fClubType = "lgdc";
+    else if (cn.includes("himig")) f2fClubType = "himig";
+    else if (cn.includes("g-clef") || cn.includes("gclef") || cn.includes("g clef")) f2fClubType = "gclef";
+    else if (cn.includes("fashion")) f2fClubType = "fashion";
+
+    loadOverview();
+    loadApplications();
+    loadMembers();
+    loadAnnouncements();
+    loadEvents();
+  });
+
+  // ── SMART QUERY HELPER ───────────────────────────────────
+  async function queryByClub(collectionName) {
+    if (assignedClubId) {
+      try {
+        const snap = await getDocs(query(collection(db, collectionName), where("clubId", "==", assignedClubId)));
+        if (snap.docs.length > 0) return snap.docs;
+      } catch(e) { console.warn("clubId query failed:", e.message); }
+    }
+    if (assignedClubName && assignedClubName !== "No Club Assigned") {
+      try {
+        const snap = await getDocs(query(collection(db, collectionName), where("clubName", "==", assignedClubName)));
+        if (snap.docs.length > 0) return snap.docs;
+      } catch(e) { console.warn("clubName query failed:", e.message); }
+      try {
+        const snap = await getDocs(collection(db, collectionName));
+        const nameLower = assignedClubName.toLowerCase().trim();
+        const filtered = snap.docs.filter(d => {
+          const cn = (d.data().clubName || "").toLowerCase().trim();
+          const ci = String(d.data().clubId || "").toLowerCase().trim();
+          return cn === nameLower || ci === nameLower || ci === (assignedClubId || "").toLowerCase();
+        });
+        return filtered;
+      } catch(e) { console.warn("fallback query failed:", e.message); }
+    }
+    return [];
+  }
+
+  function sortByDate(docs) {
+    return docs.sort((a, b) => {
+      const ta = a.data().createdAt?.toMillis?.() || a.data().submittedAt?.toMillis?.() || 0;
+      const tb = b.data().createdAt?.toMillis?.() || b.data().submittedAt?.toMillis?.() || 0;
+      return tb - ta;
+    });
+  }
+
+  // ── OVERVIEW ─────────────────────────────────────────────
+  async function loadOverview() {
+    const docs        = await queryByClub("applications");
+    const total       = docs.length;
+    const pending     = docs.filter(d => d.data().status === "pending").length;
+    const shortlisted = docs.filter(d => d.data().status === "shortlisted").length;
+    const accepted    = docs.filter(d => d.data().status === "accepted").length;
+
+    document.getElementById("statsRow").innerHTML = `
+      <div class="stat-box"><div class="val">${total}</div><div class="lbl">Total Applications</div></div>
+      <div class="stat-box"><div class="val" style="color:#DD6B20;">${pending}</div><div class="lbl">Pending</div></div>
+      <div class="stat-box"><div class="val" style="color:#7B3F00;">${shortlisted}</div><div class="lbl">Shortlisted</div></div>
+      <div class="stat-box"><div class="val" style="color:#38A169;">${accepted}</div><div class="lbl">Accepted</div></div>
+    `;
+
+    const pendingApps = docs.filter(d => d.data().status === "pending").slice(0, 5);
+    document.getElementById("recentApps").innerHTML = pendingApps.length === 0
+      ? '<div style="color:#718096;text-align:center;padding:24px;">No pending applications ✅</div>'
+      : pendingApps.map(d => {
+          const a = d.data();
+          return `<div class="app-card">
+            <div class="app-card-row">
+              <div class="app-avatar">${(a.fullName||"U")[0].toUpperCase()}</div>
+              <div style="flex:1;">
+                <div style="font-weight:600;">${a.fullName||"Unknown"}</div>
+                <div style="font-size:12px;color:#718096;">${a.email||""}</div>
+              </div>
+            </div>
+            <div class="app-actions">
+              <button class="btn btn-success" style="padding:6px 12px;font-size:12px;" onclick="shortlistApp('${d.id}','${a.userId||a.studentId||""}','${esc(a.fullName)}')">✓ Shortlist for F2F</button>
+              <button class="btn btn-danger"  style="padding:6px 12px;font-size:12px;" onclick="rejectApp('${d.id}','${a.userId||a.studentId||""}')">✗ Reject</button>
+            </div>
+          </div>`;
+        }).join("");
+  }
+
+  // ── APPLICATIONS ─────────────────────────────────────────
+  async function loadApplications() {
+    const docs = await queryByClub("applications");
+    allApps = sortByDate(docs).map(d => ({ id: d.id, data: d.data() }));
+    renderApps();
+  }
+
+  function renderApps() {
+    const filtered = currentAppFilter === "all"
+      ? allApps
+      : allApps.filter(a => a.data.status === currentAppFilter);
+
+    document.getElementById("appsList").innerHTML = filtered.length === 0
+      ? '<div style="color:#718096;text-align:center;padding:24px;">No applications found</div>'
+      : filtered.map(({ id, data: a }) => buildAppCard(id, a)).join("");
+  }
+
+  function buildAppCard(id, a) {
+    const status      = a.status || "pending";
+    const mediaType   = a.auditionMediaType || null;
+    const hasPhoto    = mediaType === "photo" && (a.auditionMediaBase64 || a.auditionMediaUrl);
+    const hasVideoUrl = mediaType === "video" && a.auditionVideoUrl;
+
+    let auditionHtml = "";
+    if (hasPhoto || hasVideoUrl) {
+      auditionHtml = `<div class="audition-section"><label>🎬 Audition Submission (Round 1)</label>`;
+      if (hasPhoto) {
+        const photoSrc = a.auditionMediaUrl || null;
+        if (photoSrc) {
+          auditionHtml += `<br><a href="${photoSrc}" target="_blank" rel="noopener"
+            style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:8px 14px;background:#FFF0F6;color:#8B1538;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;">
+            🖼️ View Audition Photo</a>`;
+        } else if (a.auditionMediaBase64) {
+          auditionHtml += `<br><button onclick="togglePhoto(this)" data-b64="${a.auditionMediaBase64}"
+            style="margin-top:8px;padding:8px 14px;background:#FFF0F6;color:#8B1538;border:1px solid #fce4ec;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">
+            🖼️ Show Audition Photo</button>
+            <div class="photo-container" style="display:none;margin-top:8px;"></div>`;
+        }
+      } else if (hasVideoUrl) {
+        auditionHtml += `<br><a href="${a.auditionVideoUrl}" target="_blank" rel="noopener"
+          style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:8px 14px;background:#EBF8FF;color:#2B6CB0;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;">
+          ▶ View Audition Video</a>`;
+      }
+      auditionHtml += `</div>`;
+    }
+
+    // Show F2F results if rated
+    let f2fHtml = "";
+    if (a.f2fRatedAt) {
+      f2fHtml = `<div class="audition-section" style="margin-top:8px;background:#f0fff4;border-color:#9AE6B4;">
+        <label>⭐ F2F Audition Notes</label>`;
+      if (a.f2fRating) f2fHtml += `<div style="margin-top:6px;font-size:13px;">Rating: ${'★'.repeat(a.f2fRating)}${'☆'.repeat(5-a.f2fRating)} (${a.f2fRating}/5)</div>`;
+      if (a.f2fComment) f2fHtml += `<div style="margin-top:4px;font-size:13px;color:#2D3748;">${a.f2fComment}</div>`;
+      if (a.f2fCriteria?.length) {
+        f2fHtml += `<div style="margin-top:6px;">` + a.f2fCriteria.map(c =>
+          `<div style="font-size:12px;color:#4A5568;">${c.name}: ${'★'.repeat(c.rating)}${'☆'.repeat(5-c.rating)}</div>`
+        ).join("") + `</div>`;
+      }
+      f2fHtml += `</div>`;
+    }
+
+    let actionsHtml = "";
+    if (status === "pending") {
+      actionsHtml = `
+        <button class="btn btn-success" style="padding:6px 12px;font-size:12px;" onclick="shortlistApp('${id}','${a.userId||a.studentId||""}','${esc(a.fullName)}')">✓ Shortlist for F2F</button>
+        <button class="btn btn-danger"  style="padding:6px 12px;font-size:12px;" onclick="rejectApp('${id}','${a.userId||a.studentId||""}')">✗ Reject</button>`;
+    } else if (status === "shortlisted") {
+      actionsHtml = `
+        <button class="btn btn-primary" style="padding:6px 12px;font-size:12px;" onclick="openF2FModal('${id}','${a.userId||a.studentId||""}','${esc(a.fullName)}')">⭐ Rate F2F Audition</button>`;
+    }
+
+    return `<div class="app-card">
+      <div class="app-card-row">
+        <div class="app-avatar">${(a.fullName||"U")[0].toUpperCase()}</div>
+        <div style="flex:1;">
+          <div style="font-weight:600;">${a.fullName||"Unknown"}</div>
+          <div style="font-size:12px;color:#718096;">${a.email||""} · ${a.studentNumber||""}</div>
+          ${a.skills ? `<div style="font-size:12px;color:#4A5568;margin-top:2px;">Skills: ${a.skills}</div>` : ""}
+        </div>
+        <span class="badge badge-${status}">${status.toUpperCase()}</span>
+      </div>
+      ${auditionHtml}
+      ${f2fHtml}
+      <div class="app-actions">${actionsHtml}</div>
+    </div>`;
+  }
+
+  window.setAppFilter = (filter, el) => {
+    currentAppFilter = filter;
+    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    el.classList.add("active");
+    renderApps();
+  };
+
+  window.shortlistApp = async (appId, studentId, studentName) => {
+    await updateDoc(doc(db, "applications", appId), {
+      status: "shortlisted", auditionStage: "round1", shortlistedAt: serverTimestamp()
+    });
+    if (studentId) await sendPushToUser(studentId,
+      "🎉 You've been shortlisted!",
+      `Congratulations ${studentName}! You passed Round 1 for ${assignedClubName} and are invited to the F2F audition.`
+    );
+    const app = allApps.find(a => a.id === appId);
+    if (app) { app.data.status = "shortlisted"; app.data.auditionStage = "round1"; }
+    renderApps(); loadOverview();
+    showToast("Shortlisted for F2F ✅", "#7B3F00");
+  };
+
+  window.rejectApp = async (appId, studentId) => {
+    await updateDoc(doc(db, "applications", appId), { status: "rejected" });
+    if (studentId) await sendPushToUser(studentId,
+      "Application Update",
+      `Your application to ${assignedClubName} was not accepted this time.`
+    );
+    const app = allApps.find(a => a.id === appId);
+    if (app) app.data.status = "rejected";
+    renderApps(); loadOverview();
+    showToast("Application rejected", "#E53E3E");
+  };
+
+  // ── F2F MODAL ─────────────────────────────────────────────
+  window.openF2FModal = (appId, studentId, studentName) => {
+    f2fAppId     = appId;
+    f2fStudentId = studentId;
+
+    document.getElementById("f2fModalTitle").textContent    = "Rate F2F Audition";
+    document.getElementById("f2fModalSubtitle").textContent = `${studentName} · ${assignedClubName}`;
+
+    ["f2fSectionLGDC","f2fSectionHimig","f2fSectionGClef","f2fSectionFashion"].forEach(id =>
+      document.getElementById(id).classList.add("hidden")
+    );
+
+    if (f2fClubType === "lgdc") {
+      document.getElementById("f2fSectionLGDC").classList.remove("hidden");
+      document.getElementById("f2fCommentLGDC").value = "";
+    } else if (f2fClubType === "himig") {
+      document.getElementById("f2fSectionHimig").classList.remove("hidden");
+      document.getElementById("f2fCommentHimig").value = "";
+    } else if (f2fClubType === "gclef") {
+      document.getElementById("f2fSectionGClef").classList.remove("hidden");
+      document.getElementById("f2fCommentGClef").value = "";
+      setStarRating("gclefStars", 0);
+    } else if (f2fClubType === "fashion") {
+      document.getElementById("f2fSectionFashion").classList.remove("hidden");
+      document.getElementById("f2fCommentFashion").value = "";
+      initFashionCriteria();
+    } else {
+      document.getElementById("f2fSectionLGDC").classList.remove("hidden");
+      document.getElementById("f2fCommentLGDC").value = "";
+    }
+
+    document.getElementById("f2fModalOverlay").classList.add("open");
+  };
+
+  window.closeF2FModal = () => {
+    document.getElementById("f2fModalOverlay").classList.remove("open");
+    f2fAppId = null; f2fStudentId = null;
+  };
+
+  document.getElementById("f2fModalOverlay").addEventListener("click", e => {
+    if (e.target === document.getElementById("f2fModalOverlay")) closeF2FModal();
+  });
+
+  window.submitF2FDecision = async (decision) => {
+    if (!f2fAppId) return;
+
+    const updateData = {
+      status: decision, auditionStage: "round2", f2fRatedAt: serverTimestamp(),
+    };
+
+    if (f2fClubType === "lgdc") {
+      updateData.f2fComment = document.getElementById("f2fCommentLGDC").value.trim();
+    } else if (f2fClubType === "himig") {
+      updateData.f2fComment = document.getElementById("f2fCommentHimig").value.trim();
+    } else if (f2fClubType === "gclef") {
+      updateData.f2fRating  = parseInt(document.getElementById("gclefStars").dataset.rating || "0");
+      updateData.f2fComment = document.getElementById("f2fCommentGClef").value.trim();
+    } else if (f2fClubType === "fashion") {
+      updateData.f2fCriteria = collectFashionCriteria();
+      updateData.f2fComment  = document.getElementById("f2fCommentFashion").value.trim();
+    } else {
+      updateData.f2fComment = document.getElementById("f2fCommentLGDC").value.trim();
+    }
+
+    await updateDoc(doc(db, "applications", f2fAppId), updateData);
+
+    if (f2fStudentId) {
+      if (decision === "accepted") {
+        await sendPushToUser(f2fStudentId, "🎉 Congratulations! You're in!",
+          `You have been accepted to ${assignedClubName} after your F2F audition!`);
+      } else {
+        await sendPushToUser(f2fStudentId, "F2F Audition Update",
+          `Thank you for auditioning for ${assignedClubName}. We'll keep your application on file.`);
+      }
+    }
+
+    const app = allApps.find(a => a.id === f2fAppId);
+    if (app) { app.data.status = decision; app.data.auditionStage = "round2"; }
+
+    closeF2FModal();
+    renderApps(); loadOverview();
+    showToast(decision === "accepted" ? "Accepted after F2F ✅" : "Rejected after F2F",
+      decision === "accepted" ? "#38A169" : "#E53E3E");
+  };
+
+  // ── STAR RATING ───────────────────────────────────────────
+  window.setStarRating = (containerId, value) => {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.dataset.rating = value;
+    container.querySelectorAll(".star").forEach(s => {
+      s.classList.toggle("filled", parseInt(s.dataset.val) <= value);
+    });
+    const label = document.getElementById(containerId + "Label");
+    if (label) label.textContent = value > 0 ? `${value}/5` : "";
+  };
+
+  // ── FASHION ICON CRITERIA ─────────────────────────────────
+  function initFashionCriteria() {
+    const container = document.getElementById("fashionCriteriaRows");
+    container.innerHTML = "";
+    for (let i = 0; i < 3; i++) addCriterionRow();
+  }
+
+  window.addCriterionRow = () => {
+    const container = document.getElementById("fashionCriteriaRows");
+    const starsId = `fashionStars_${Date.now()}`;
+    const row = document.createElement("div");
+    row.className = "criteria-row";
+    row.innerHTML = `
+      <input type="text" placeholder="Criterion name (e.g., Outfit Coordination)" />
+      <div class="star-row" id="${starsId}" data-rating="0">
+        <span class="star" data-val="1" onclick="setStarRating('${starsId}',1)">★</span>
+        <span class="star" data-val="2" onclick="setStarRating('${starsId}',2)">★</span>
+        <span class="star" data-val="3" onclick="setStarRating('${starsId}',3)">★</span>
+        <span class="star" data-val="4" onclick="setStarRating('${starsId}',4)">★</span>
+        <span class="star" data-val="5" onclick="setStarRating('${starsId}',5)">★</span>
+      </div>
+      <button onclick="this.closest('.criteria-row').remove()" style="background:none;border:none;color:#E53E3E;cursor:pointer;font-size:18px;padding:0 4px;">✕</button>`;
+    container.appendChild(row);
+  };
+
+  function collectFashionCriteria() {
+    return Array.from(document.querySelectorAll("#fashionCriteriaRows .criteria-row")).map(row => ({
+      name: row.querySelector("input[type='text']").value.trim() || "Unnamed",
+      rating: parseInt(row.querySelector(".star-row")?.dataset.rating || "0"),
+    }));
+  }
+
+  // ── MEMBERS ───────────────────────────────────────────────
+  async function loadMembers() {
+    const docs     = await queryByClub("applications");
+    const accepted = docs.filter(d => d.data().status === "accepted");
+    document.getElementById("membersList").innerHTML = accepted.length === 0
+      ? '<div style="color:#718096;text-align:center;padding:24px;">No members yet</div>'
+      : `<div style="margin-bottom:12px;font-weight:600;">${accepted.length} Member${accepted.length !== 1 ? "s" : ""}</div>` +
+        accepted.map(d => {
+          const a = d.data();
+          return `<div class="app-card">
+            <div class="app-card-row">
+              <div class="app-avatar">${(a.fullName||"U")[0].toUpperCase()}</div>
+              <div style="flex:1;">
+                <div style="font-weight:600;">${a.fullName||"Unknown"}</div>
+                <div style="font-size:12px;color:#718096;">${a.email||""}</div>
+              </div>
+              <button onclick="removeMember('${d.id}')" style="background:#fce4ec;color:#8B1538;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;">Remove</button>
+            </div>
+          </div>`;
+        }).join("");
+  }
+
+  window.removeMember = async (appId) => {
+    if (!confirm("Remove this member?")) return;
+    await updateDoc(doc(db, "applications", appId), { status: "removed" });
+    loadMembers();
+    showToast("Member removed", "#E53E3E");
+  };
+
+  // ── ANNOUNCEMENTS ─────────────────────────────────────────
+  async function loadAnnouncements() {
+    const docs = sortByDate(await queryByClub("announcements"));
+    document.getElementById("annList").innerHTML = docs.length === 0
+      ? '<div style="color:#718096;text-align:center;padding:24px;">No announcements yet</div>'
+      : docs.map(d => {
+          const a = d.data();
+          return `<div style="background:#fff;border-radius:12px;padding:16px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.06);">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+              <strong>${a.title||""}</strong>
+              ${a.priority === "high" ? '<span class="badge" style="background:#F8D7DA;color:#721C24;">URGENT</span>' : ""}
+              <button onclick="deleteAnn('${d.id}')" style="margin-left:auto;background:none;border:none;color:#E53E3E;cursor:pointer;font-size:18px;">🗑</button>
+            </div>
+            <div style="font-size:13px;color:#718096;">${a.content||""}</div>
+          </div>`;
+        }).join("");
+  }
+
+  window.showAnnForm = () => document.getElementById("annForm").classList.remove("hidden");
+  window.hideAnnForm = () => document.getElementById("annForm").classList.add("hidden");
+
+  window.postAnnouncement = async () => {
+    const title   = document.getElementById("annTitle").value.trim();
+    const content = document.getElementById("annContent").value.trim();
+    const priority = document.getElementById("annPriority").value;
+    if (!title || !content) { showToast("Fill in title and content", "#E53E3E"); return; }
+    await addDoc(collection(db, "announcements"), { clubId: assignedClubId, clubName: assignedClubName, title, content, priority, createdAt: serverTimestamp() });
+    await sendPushToAllStudents(`📢 ${assignedClubName}: ${title}`, content.substring(0, 100));
+    hideAnnForm();
+    loadAnnouncements();
+    showToast("Announcement posted!", "#38A169");
+  };
+
+  window.deleteAnn = async (id) => {
+    if (!confirm("Delete this announcement?")) return;
+    await deleteDoc(doc(db, "announcements", id));
+    loadAnnouncements();
+  };
+
+  // ── EVENTS ────────────────────────────────────────────────
+  async function loadEvents() {
+    const docs = sortByDate(await queryByClub("events"));
+    document.getElementById("eventsList").innerHTML = docs.length === 0
+      ? '<div style="color:#718096;text-align:center;padding:24px;">No events yet</div>'
+      : docs.map(d => {
+          const e = d.data();
+          return `<div style="background:#fff;border-radius:12px;padding:16px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.06);display:flex;align-items:center;gap:14px;">
+            <div style="font-size:28px;">📅</div>
+            <div style="flex:1;">
+              <div style="font-weight:600;">${e.title||""}</div>
+              <div style="font-size:12px;color:#718096;">${e.date||""} ${e.location ? "· " + e.location : ""}</div>
+            </div>
+            <button onclick="deleteEvent('${d.id}')" style="background:none;border:none;color:#E53E3E;cursor:pointer;font-size:18px;">🗑</button>
+          </div>`;
+        }).join("");
+  }
+
+  window.showEventForm  = () => document.getElementById("eventForm").classList.remove("hidden");
+  window.hideEventForm  = () => document.getElementById("eventForm").classList.add("hidden");
+
+  window.postEvent = async () => {
+    const title    = document.getElementById("evTitle").value.trim();
+    const desc     = document.getElementById("evDesc").value.trim();
+    const date     = document.getElementById("evDate").value;
+    const location = document.getElementById("evLocation").value.trim();
+    if (!title) { showToast("Event title is required", "#E53E3E"); return; }
+    await addDoc(collection(db, "events"), { clubId: assignedClubId, clubName: assignedClubName, title, description: desc, date, location, createdAt: serverTimestamp() });
+    await sendPushToAllStudents(`📅 New Event: ${title}`, `${assignedClubName}${location ? " · " + location : ""}${date ? " · " + date : ""}`);
+    hideEventForm();
+    loadEvents();
+    showToast("Event created!", "#38A169");
+  };
+
+  window.deleteEvent = async (id) => {
+    if (!confirm("Delete this event?")) return;
+    await deleteDoc(doc(db, "events", id));
+    loadEvents();
+  };
+
+  // ── TABS ──────────────────────────────────────────────────
+  window.showTab = (tab) => {
+    ["overview","applications","members","announcements","events"].forEach(t => {
+      document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+    });
+    document.querySelectorAll(".tab").forEach((el, i) => {
+      el.classList.toggle("active", ["overview","applications","members","announcements","events"][i] === tab);
+    });
+  };
+
+  // ── TOAST ─────────────────────────────────────────────────
+  function showToast(msg, color = "#2D3748") {
+    const t = document.getElementById("toast");
+    t.textContent = msg; t.style.background = color;
+    t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 3000);
+  }
+
+  // ── UTILS ─────────────────────────────────────────────────
+  function esc(str) {
+    return (str || "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+  }
+
+  // Lazy-load base64 photo on click to avoid freezing the page
+  window.togglePhoto = (btn) => {
+    const container = btn.nextElementSibling;
+    if (container.style.display === 'none') {
+      if (!container.innerHTML) {
+        const img = document.createElement('img');
+        img.className = 'audition-photo';
+        img.src = `data:image/jpeg;base64,${btn.dataset.b64}`;
+        img.alt = 'Audition photo';
+        container.appendChild(img);
+      }
+      container.style.display = 'block';
+      btn.textContent = '🖼️ Hide Photo';
+    } else {
+      container.style.display = 'none';
+      btn.textContent = '🖼️ Show Audition Photo';
+    }
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,262 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+
+% Header setup
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% Title formatting
+\titleformat{\section}{\large\bfseries\color{blue}}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+
+% Line spacing
+\onehalfspacing
+
+\begin{document}
+
+% Header with university info
+\begin{center}
+\textbf{REPUBLIC OF THE PHILIPPINES}\\
+\textbf{UNIVERSITY OF SCIENCE AND TECHNOLOGY OF SOUTHERN PHILIPPINES}\\
+\textbf{Department of Information Technology}\\
+P-6, Mobol, Oroquieta City, Misamis Occidental 7207\\
+Email Address: ustporoquieta.bsit@ustp.edu.ph\\
+\vspace{0.5cm}
+\rule{\textwidth}{1pt}
+\end{center}
+
+\vspace{1cm}
+
+% Title Section
+\section*{\centering TITLE}
+\begin{center}
+\textbf{\Large ARCU: ARTS AND CULTURE UNION MOBILE APPLICATION WITH MACHINE LEARNING-BASED RECOMMENDATION SYSTEM AND PREDICTIVE ANALYTICS}
+\end{center}
+
+\vspace{0.5cm}
+
+% Background of the Study
+\section{Background of the Study}
+
+The Arts and Culture Union (ARCU) at universities plays a crucial role in fostering creativity, cultural awareness, and artistic expression among students. However, traditional management systems for arts and culture organizations face significant challenges in engaging students effectively, predicting participation patterns, and providing personalized experiences that match individual interests and preferences.
+
+Current arts and culture management systems rely on static information dissemination and manual administrative processes. Students often struggle to discover relevant clubs, events, and activities that align with their artistic interests and skill levels. Additionally, administrators lack predictive insights to optimize event planning, resource allocation, and member engagement strategies.
+
+The existing technology landscape in university arts and culture management typically employs basic web portals or simple mobile applications that function as digital bulletin boards. These systems lack intelligent features such as personalized recommendations, predictive analytics for event attendance, and automated member engagement optimization. Most existing solutions focus solely on information display without leveraging user behavior data to enhance the overall experience.
+
+The proposed ARCU system addresses these limitations by integrating machine learning algorithms to provide intelligent recommendations, predict user engagement patterns, and optimize organizational decision-making. The system utilizes collaborative filtering for club recommendations, natural language processing for sentiment analysis of feedback, and predictive modeling for event attendance forecasting.
+
+The advantages of this machine learning-enhanced approach include: personalized club and event recommendations based on user preferences and behavior, predictive analytics for better resource planning and event management, automated sentiment analysis of student feedback for continuous improvement, intelligent notification systems that adapt to user engagement patterns, and data-driven insights for administrative decision-making.
+
+% Statement of the Problem
+\section{Statement of the Problem}
+
+The study aims to address the following problems in arts and culture union management:
+
+\begin{enumerate}
+    \item \textbf{Lack of Personalized Experience:} Students receive generic information about clubs and events without consideration of their individual interests, artistic preferences, or participation history.
+    
+    \item \textbf{Poor Event Attendance Prediction:} Administrators cannot accurately predict event attendance, leading to inadequate resource allocation, venue booking issues, and budget inefficiencies.
+    
+    \item \textbf{Limited Student Engagement Analytics:} Absence of intelligent systems to analyze student engagement patterns, feedback sentiment, and participation trends for strategic decision-making.
+    
+    \item \textbf{Inefficient Club Matching:} Students struggle to find clubs that match their artistic interests, skill levels, and availability, resulting in low participation rates.
+    
+    \item \textbf{Manual Administrative Processes:} Time-consuming manual analysis of feedback, attendance patterns, and member engagement without automated insights and recommendations.
+\end{enumerate}
+
+% Comparison of Related Systems
+\section{Comparison of Related Systems}
+
+\begin{longtable}{|p{3cm}|p{2.2cm}|p{2.2cm}|p{2.2cm}|p{2.2cm}|p{2.2cm}|}
+\hline
+\textbf{TITLE} & \textbf{ML Recommendations} & \textbf{Predictive Analytics} & \textbf{Sentiment Analysis} & \textbf{Mobile App} & \textbf{Real-time Updates} \\
+\hline
+\endhead
+
+CampusConnect Arts (2020) & No & No & No & Yes & Limited \\
+\hline
+
+ArtHub University (2021) & Basic & No & No & Yes & Yes \\
+\hline
+
+Creative Campus (2022) & Limited & Basic & No & Web Only & No \\
+\hline
+
+StudentArts Platform (2023) & No & Limited & Basic & Yes & Yes \\
+\hline
+
+CulturalSync (2023) & Basic & No & No & Yes & Limited \\
+\hline
+
+\textbf{ARCU (Proposed)} & \textbf{Advanced} & \textbf{Yes} & \textbf{Yes} & \textbf{Yes} & \textbf{Yes} \\
+\hline
+
+\end{longtable}
+
+\begin{longtable}{|p{3cm}|p{2.2cm}|p{2.2cm}|p{2.2cm}|p{2.2cm}|p{2.2cm}|}
+\hline
+\textbf{TITLE} & \textbf{Attendance Prediction} & \textbf{User Behavior Analysis} & \textbf{Automated Insights} & \textbf{Personalized Notifications} & \textbf{Data Visualization} \\
+\hline
+\endhead
+
+CampusConnect Arts (2020) & No & No & No & No & Basic \\
+\hline
+
+ArtHub University (2021) & No & Limited & No & Basic & Yes \\
+\hline
+
+Creative Campus (2022) & No & No & No & No & Limited \\
+\hline
+
+StudentArts Platform (2023) & Basic & Basic & No & Yes & Yes \\
+\hline
+
+CulturalSync (2023) & No & No & No & Limited & Basic \\
+\hline
+
+\textbf{ARCU (Proposed)} & \textbf{Yes} & \textbf{Advanced} & \textbf{Yes} & \textbf{Yes} & \textbf{Advanced} \\
+\hline
+
+\end{longtable}
+
+% Proposed Solution
+\section{Proposed Solution}
+
+\subsection{Process Overview}
+
+The ARCU system addresses the identified problems through an intelligent three-layer machine learning architecture:
+
+\begin{enumerate}
+    \item \textbf{Data Collection and Processing Layer:} Continuously collects user interaction data, feedback, attendance records, and behavioral patterns to build comprehensive user profiles and organizational insights.
+    
+    \item \textbf{Machine Learning Engine:} Implements multiple ML algorithms including collaborative filtering for recommendations, natural language processing for sentiment analysis, and predictive modeling for attendance forecasting.
+    
+    \item \textbf{Intelligent Application Layer:} Delivers personalized experiences through the mobile application with smart recommendations, predictive insights, and automated administrative tools.
+\end{enumerate}
+
+\subsection{System Architecture}
+
+The proposed system architecture integrates the following components:
+
+\begin{itemize}
+    \item \textbf{Mobile Application:} Flutter-based cross-platform app with intelligent UI that adapts to user preferences and behavior patterns
+    \item \textbf{Backend Services:} PHP-based REST API with integrated Python machine learning services for real-time processing
+    \item \textbf{Database Layer:} MySQL database with optimized schemas for storing user behavior data, feedback, and ML model training data
+    \item \textbf{ML Processing Engine:} Python-based machine learning pipeline using scikit-learn, TensorFlow, and NLTK libraries
+    \item \textbf{Analytics Dashboard:} Real-time administrative dashboard with predictive insights and automated reporting
+\end{itemize}
+
+\subsection{Machine Learning Implementation}
+
+\begin{enumerate}
+    \item \textbf{Recommendation System:}
+    \begin{itemize}
+        \item \textbf{Collaborative Filtering:} Recommends clubs and events based on similar users' preferences and participation history
+        \item \textbf{Content-Based Filtering:} Matches users with activities based on their stated interests, skills, and past engagement
+        \item \textbf{Hybrid Approach:} Combines both methods for more accurate and diverse recommendations
+        \item \textbf{Algorithm:} Matrix factorization using Singular Value Decomposition (SVD) and cosine similarity
+    \end{itemize}
+    
+    \item \textbf{Predictive Analytics:}
+    \begin{itemize}
+        \item \textbf{Event Attendance Prediction:} Uses historical data, event characteristics, and user behavior to forecast attendance
+        \item \textbf{Member Engagement Prediction:} Identifies students at risk of disengagement for proactive intervention
+        \item \textbf{Algorithm:} Random Forest and Gradient Boosting for classification and regression tasks
+        \item \textbf{Features:} Event type, timing, location, past attendance, user demographics, and engagement history
+    \end{itemize}
+    
+    \item \textbf{Sentiment Analysis:}
+    \begin{itemize}
+        \item \textbf{Feedback Analysis:} Automatically analyzes student feedback to identify satisfaction levels and improvement areas
+        \item \textbf{Social Media Monitoring:} Processes social media mentions and comments about ARCU events and activities
+        \item \textbf{Algorithm:} VADER sentiment analysis and custom-trained LSTM neural networks
+        \item \textbf{Output:} Real-time sentiment scores, trend analysis, and automated alerts for negative feedback
+    \end{itemize}
+    
+    \item \textbf{Behavioral Pattern Recognition:}
+    \begin{itemize}
+        \item \textbf{User Clustering:} Groups users based on engagement patterns, interests, and participation behavior
+        \item \textbf{Anomaly Detection:} Identifies unusual patterns that may indicate system issues or user problems
+        \item \textbf{Algorithm:} K-means clustering and Isolation Forest for anomaly detection
+        \item \textbf{Applications:} Personalized communication strategies and targeted interventions
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Technology Stack}
+
+\begin{enumerate}
+    \item \textbf{Frontend Development:}
+    \begin{itemize}
+        \item Flutter framework for cross-platform mobile development
+        \item Dart programming language
+        \item Adaptive UI components based on ML-driven user preferences
+    \end{itemize}
+    
+    \item \textbf{Backend Services:}
+    \begin{itemize}
+        \item PHP for REST API development and business logic
+        \item Python for machine learning pipeline and data processing
+        \item JSON for data interchange between services
+    \end{itemize}
+    
+    \item \textbf{Machine Learning Libraries:}
+    \begin{itemize}
+        \item \textbf{scikit-learn:} For traditional ML algorithms (Random Forest, SVM, clustering)
+        \item \textbf{TensorFlow/Keras:} For deep learning models (LSTM, neural networks)
+        \item \textbf{NLTK/spaCy:} For natural language processing and sentiment analysis
+        \item \textbf{pandas/NumPy:} For data manipulation and numerical computations
+    \end{itemize}
+    
+    \item \textbf{Database and Storage:}
+    \begin{itemize}
+        \item MySQL for structured data storage
+        \item Redis for caching ML model predictions
+        \item Cloud storage for model artifacts and training data
+    \end{itemize}
+    
+    \item \textbf{Analytics and Visualization:}
+    \begin{itemize}
+        \item Matplotlib/Plotly for data visualization
+        \item Custom dashboard for administrative insights
+        \item Real-time monitoring and alerting systems
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Expected Outcomes}
+
+The implementation of the ML-enhanced ARCU system is expected to deliver:
+
+\begin{itemize}
+    \item \textbf{Improved User Engagement:} 60\% increase in student participation through personalized recommendations
+    \item \textbf{Enhanced Event Planning:} 80\% accuracy in attendance prediction for better resource allocation
+    \item \textbf{Automated Insights:} Real-time sentiment analysis with 85\% accuracy for continuous improvement
+    \item \textbf{Personalized Experience:} Customized content delivery based on individual user behavior and preferences
+    \item \textbf{Data-Driven Decision Making:} Comprehensive analytics dashboard for strategic planning and optimization
+    \item \textbf{Reduced Administrative Workload:} 50\% reduction in manual analysis through automated ML insights
+\end{itemize}
+
+\subsection{Innovation and Contribution}
+
+This study contributes to the field of educational technology by:
+
+\begin{itemize}
+    \item Introducing machine learning-based personalization in university arts and culture management
+    \item Developing a hybrid recommendation system specifically tailored for student organization engagement
+    \item Creating predictive models for event attendance in educational settings
+    \item Implementing automated sentiment analysis for continuous feedback processing
+    \item Establishing a framework for ML-driven administrative decision-making in student organizations
+\end{itemize}
+
+\end{document}

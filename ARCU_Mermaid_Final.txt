@@ -1,0 +1,102 @@
+flowchart LR
+    %% Styles
+    classDef cv fill:#00d4ff,stroke:#0099cc,stroke-width:3px,color:#000
+    classDef main fill:#6c5ce7,stroke:#5849c7,stroke-width:2px,color:#fff
+    classDef sub fill:#dfe6e9,stroke:#636e72,stroke-width:1px
+    classDef db fill:#95a5a6,stroke:#7f8c8d,stroke-width:2px
+    
+    %% Left Side - Users
+    Mobile[📱 Mobile<br/>🖥️ Desktop<br/>👤 User]
+    Start((Start/End))
+    Admin((Admin))
+    
+    %% Database
+    DB[(Database<br/>MySQL)]:::db
+    
+    %% Mother App
+    Mother[Mother App<br/>SocieTree]
+    
+    %% Login
+    Login{Login}
+    
+    %% Dashboard
+    Dash[Dashboard]
+    
+    %% Main ARCU
+    ARCU[ARCU]:::main
+    
+    %% Organization Management
+    Org[Organization<br/>Management]
+    SignIn[Sign In/Out<br/>Attendance]:::sub
+    Events[View Events &<br/>Announcements]:::sub
+    Profile[Profile<br/>Section]:::sub
+    ClubApp[Club<br/>Application]:::sub
+    
+    %% Computer Vision (HIGHLIGHTED)
+    CV[🤖 Computer Vision<br/>AI Screening]:::cv
+    Upload[📷 Photo/Video<br/>Upload]:::cv
+    Detect[📏 Height & Weight<br/>Detection]:::cv
+    Screen[🔍 Automated<br/>Screening]:::cv
+    Result[✅ Instant<br/>Results]:::cv
+    
+    %% Data Analytics
+    Analytics[Data<br/>Analytics]
+    Stats[Applicant<br/>Statistics]:::sub
+    Metrics[Club<br/>Metrics]:::sub
+    Reports[Attendance<br/>Reports]:::sub
+    Screening[Screening<br/>Analytics]:::sub
+    
+    %% Support
+    Support[Support/Chat]:::sub
+    FAQ[FAQ]:::sub
+    
+    %% Admin Functions
+    AdminOrg[Organization<br/>Management]:::sub
+    AdminEvent[Manage<br/>Events]:::sub
+    AdminClub[Set Club<br/>Requirements]:::sub
+    AdminReview[Review<br/>Applicants]:::sub
+    
+    %% Main Flow
+    Mobile --> Start
+    Start --> Login
+    DB --> Login
+    DB --> Mother
+    Mother --> Dash
+    Login --> Dash
+    Dash --> ARCU
+    
+    %% ARCU Branches
+    ARCU --> Org
+    ARCU --> CV
+    ARCU --> Analytics
+    
+    %% Organization Branch
+    Org --> SignIn
+    Org --> Events
+    Org --> Profile
+    Org --> ClubApp
+    
+    %% Computer Vision Branch (THICK)
+    ClubApp ==> Upload
+    CV ==> Upload
+    Upload ==> Detect
+    Detect ==> Screen
+    Screen ==> Result
+    CV ==> DB
+    
+    %% Analytics Branch
+    Analytics --> Stats
+    Analytics --> Metrics
+    Analytics --> Reports
+    Analytics --> Screening
+    Screening --> Support
+    Support --> FAQ
+    Analytics --> DB
+    
+    %% Admin Branch
+    Admin --> AdminOrg
+    Admin --> AdminEvent
+    AdminOrg --> AdminEvent
+    AdminEvent --> AdminClub
+    AdminClub --> AdminReview
+    Admin --> DB

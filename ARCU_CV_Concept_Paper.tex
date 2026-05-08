@@ -1,0 +1,346 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{pifont}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+
+% Header setup
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% Title formatting
+\titleformat{\section}{\large\bfseries\color{blue}}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+
+% Line spacing
+\onehalfspacing
+
+\begin{document}
+
+% Header with university info
+\begin{center}
+\textbf{REPUBLIC OF THE PHILIPPINES}\\
+\textbf{UNIVERSITY OF SCIENCE AND TECHNOLOGY OF SOUTHERN PHILIPPINES}\\
+\textbf{Department of Information Technology}\\
+P-6, Mobol, Oroquieta City, Misamis Occidental 7207\\
+Email Address: ustporoquieta.bsit@ustp.edu.ph\\
+\vspace{0.5cm}
+\rule{\textwidth}{1pt}
+\end{center}
+
+\vspace{1cm}
+
+% Title Section
+\section*{\centering TITLE}
+\begin{center}
+\textbf{\Large ARCU: ARTS AND CULTURE UNION MOBILE APPLICATION WITH COMPUTER VISION-BASED AUTOMATED APPLICANT SCREENING SYSTEM}
+\end{center}
+
+\vspace{0.5cm}
+
+% Background of the Study
+\section{Background of the Study}
+
+The Arts and Culture Union (ARCU) encompasses performance-based clubs (dance, theater, modeling, cultural groups) that require specific physical attributes for choreography synchronization, costume fitting, and stage formations.
+
+\subsection*{Current Problems with Traditional Screening:}
+
+\begin{itemize}
+    \item \textbf{Manual Measurement Process:} Club officers physically measure each applicant or subjectively review photos
+    \item \textbf{Time-Consuming:} Creates bottlenecks during peak application periods
+    \item \textbf{Inconsistent Evaluation:} Different evaluators apply varying standards
+    \item \textbf{Human Bias:} Subjective decisions affect fairness
+    \item \textbf{Inconvenient for Applicants:} Students travel to campus only to discover they don't meet basic requirements
+    \item \textbf{Unverified Self-Reporting:} Applicants manually input height/weight without verification
+    \item \textbf{Limited Accessibility:} Screening restricted to specific times and locations
+\end{itemize}
+
+\subsection*{Proposed Solution:}
+
+The ARCU system uses \textbf{Computer Vision AI} to automatically analyze applicant photos/videos and estimate body measurements (height and weight). The system provides instant preliminary screening results by comparing measurements against club-specific requirements.
+
+\subsection*{Key Advantages:}
+
+\begin{itemize}
+    \item Automated and objective screening eliminates human bias
+    \item Instant feedback (results within 30 seconds)
+    \item 24/7 availability - apply anytime, anywhere
+    \item Consistent evaluation criteria for all applicants
+    \item Reduced administrative workload by 90\%
+    \item Data-driven recruitment insights and analytics
+\end{itemize}
+
+% Statement of the Problem
+\section{Statement of the Problem}
+
+The study aims to address the following problems in arts and culture club membership application processes:
+
+\begin{enumerate}
+    \item \textbf{Time-Consuming Manual Screening:} Club officers spend excessive time manually reviewing applications and conducting physical measurements, creating bottlenecks during recruitment periods.
+    
+    \item \textbf{Inconsistent Evaluation Standards:} Different evaluators may have varying interpretations of physical requirements, leading to inconsistent acceptance decisions and potential disputes.
+    
+    \item \textbf{Applicant Inconvenience:} Students must attend in-person screening sessions or submit unverified self-reported measurements, often discovering non-qualification after significant time investment.
+    
+    \item \textbf{Limited Accessibility:} Physical screening sessions are restricted to specific times and locations, preventing interested students from applying due to scheduling conflicts or distance barriers.
+    
+    \item \textbf{Lack of Verification Mechanism:} Self-reported height and weight data cannot be verified, leading to inaccurate applications and wasted processing time for both applicants and administrators.
+    
+    \item \textbf{Subjective Bias in Screening:} Human evaluators may unconsciously introduce bias based on factors beyond objective physical requirements, affecting fairness in the selection process.
+\end{enumerate}
+
+% Comparison of Related Systems
+\section{Comparison of Related Systems}
+
+\newcommand{\cmark}{\textcolor{black}{\ding{51}}}%
+\newcommand{\xmark}{\textcolor{red}{\ding{55}}}%
+
+\begin{longtable}{|p{3.5cm}|c|c|c|c|c|}
+\hline
+\rowcolor{gray!30}
+\textbf{System} & \textbf{Automated Screening} & \textbf{Computer Vision} & \textbf{Body Measurement} & \textbf{Mobile App} & \textbf{Real-time Analysis} \\
+\hline
+\endhead
+
+Wild Apricot & \xmark & \xmark & \xmark & \cmark & \xmark \\
+\hline
+
+ClubExpress & \xmark & \xmark & \xmark & \cmark & \xmark \\
+\hline
+
+Backstage Casting & \xmark & \xmark & \xmark & \cmark & \xmark \\
+\hline
+
+Casting Networks & \xmark & \xmark & \xmark & \cmark & \xmark \\
+\hline
+
+MemberClicks & \xmark & \xmark & \xmark & \xmark & \xmark \\
+\hline
+
+\rowcolor{blue!10}
+\textbf{ARCU (Proposed)} & \textbf{\cmark} & \textbf{\cmark} & \textbf{\cmark} & \textbf{\cmark} & \textbf{\cmark} \\
+\hline
+
+\end{longtable}
+
+\begin{longtable}{|p{3.5cm}|c|c|c|c|c|}
+\hline
+\rowcolor{gray!30}
+\textbf{System} & \textbf{Pose Estimation} & \textbf{Height Detection} & \textbf{Weight Estimation} & \textbf{Data Analytics} & \textbf{Bias Reduction} \\
+\hline
+\endhead
+
+Wild Apricot & \xmark & \xmark & \xmark & \cmark & \xmark \\
+\hline
+
+ClubExpress & \xmark & \xmark & \xmark & \cmark & \xmark \\
+\hline
+
+Backstage Casting & \xmark & \xmark & \xmark & \xmark & \xmark \\
+\hline
+
+Casting Networks & \xmark & \xmark & \xmark & \xmark & \xmark \\
+\hline
+
+MemberClicks & \xmark & \xmark & \xmark & \cmark & \xmark \\
+\hline
+
+\rowcolor{blue!10}
+\textbf{ARCU (Proposed)} & \textbf{\cmark} & \textbf{\cmark} & \textbf{\cmark} & \textbf{\cmark} & \textbf{\cmark} \\
+\hline
+
+\end{longtable}
+
+% Proposed Solution
+\section{Proposed Solution}
+
+\subsection{Process Overview}
+
+The ARCU system addresses the identified problems through an intelligent computer vision-based screening workflow:
+
+\begin{enumerate}
+    \item \textbf{Application Submission:} Students submit club membership applications through the mobile app, including a full-body photo or short video as required by the specific club.
+    
+    \item \textbf{Automated Analysis:} The computer vision system processes the submitted media, detecting body pose, estimating height and weight, and comparing measurements against club-specific requirements.
+    
+    \item \textbf{Instant Preliminary Results:} Applicants receive immediate feedback indicating whether they meet the basic physical requirements, with detailed measurement estimates and next steps.
+    
+    \item \textbf{Administrative Review:} Qualified applicants proceed to the next stage where club officers review additional criteria such as skills, experience, and motivation, while unqualified applicants receive constructive feedback.
+\end{enumerate}
+
+\subsection{System Architecture}
+
+The proposed system architecture integrates the following components:
+
+\begin{itemize}
+    \item \textbf{Mobile Application:} Flutter-based cross-platform app with integrated camera functionality for photo/video capture and submission
+    \item \textbf{Backend Services:} PHP-based REST API handling application management, user authentication, and database operations
+    \item \textbf{Computer Vision Engine:} Python-based ML service using deep learning models for pose estimation, body segmentation, and measurement analysis
+    \item \textbf{Database Layer:} MySQL database storing applicant data, club requirements, measurement results, and application status
+    \item \textbf{Cloud Storage:} Secure storage for submitted photos and videos with privacy protection and data retention policies
+    \item \textbf{Admin Dashboard:} Web-based interface for club officers to review applications, adjust requirements, and manage the screening process
+\end{itemize}
+
+\subsection{Computer Vision and Machine Learning Implementation}
+
+\begin{enumerate}
+    \item \textbf{Pose Estimation and Body Detection:}
+    \begin{itemize}
+        \item \textbf{Technology:} MediaPipe Pose or OpenPose for real-time human pose detection
+        \item \textbf{Function:} Identifies key body landmarks (head, shoulders, hips, knees, ankles) to establish body proportions
+        \item \textbf{Output:} 33 3D body landmarks with confidence scores for accurate measurement calculation
+        \item \textbf{Validation:} Ensures proper photo quality, full-body visibility, and appropriate standing posture
+    \end{itemize}
+    
+    \item \textbf{Height Estimation:}
+    \begin{itemize}
+        \item \textbf{Method 1 - Reference Object:} Uses known reference objects in the image (e.g., standard door frame, marked wall) for scale calibration
+        \item \textbf{Method 2 - Anthropometric Ratios:} Calculates height based on body proportions and average human anthropometric data
+        \item \textbf{Method 3 - Deep Learning:} Trained CNN model that estimates height from full-body images using transfer learning
+        \item \textbf{Accuracy:} Achieves ±3-5cm accuracy with proper image quality and reference calibration
+    \end{itemize}
+    
+    \item \textbf{Weight Estimation:}
+    \begin{itemize}
+        \item \textbf{Body Segmentation:} Uses DeepLab or U-Net for precise body contour extraction
+        \item \textbf{Volume Estimation:} Calculates approximate body volume from 2D silhouette using geometric modeling
+        \item \textbf{BMI Correlation:} Combines estimated height with body shape analysis to predict weight range
+        \item \textbf{Machine Learning Model:} Regression model trained on height, body measurements, and actual weight data
+        \item \textbf{Accuracy:} Provides weight range estimate within ±5-8kg margin
+    \end{itemize}
+    
+    \item \textbf{Video Analysis (Optional Enhancement):}
+    \begin{itemize}
+        \item \textbf{Multi-frame Processing:} Analyzes multiple frames from video for more accurate measurements
+        \item \textbf{Movement Analysis:} Assesses body movement and posture for performance-based clubs
+        \item \textbf{Confidence Scoring:} Averages measurements across frames to improve reliability
+    \end{itemize}
+    
+    \item \textbf{Requirement Matching Algorithm:}
+    \begin{itemize}
+        \item \textbf{Club-Specific Criteria:} Each club defines minimum/maximum height and weight ranges
+        \item \textbf{Tolerance Levels:} Configurable tolerance margins for borderline cases
+        \item \textbf{Automated Decision:} System automatically categorizes applicants as "Qualified," "Borderline," or "Not Qualified"
+        \item \textbf{Explanation Generation:} Provides clear feedback explaining the screening result
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Technology Stack}
+
+\begin{enumerate}
+    \item \textbf{Mobile Application:}
+    \begin{itemize}
+        \item Flutter framework for cross-platform development (Android/iOS)
+        \item Camera plugin for photo/video capture
+        \item Image picker and compression libraries
+        \item Real-time upload progress tracking
+    \end{itemize}
+    
+    \item \textbf{Backend Services:}
+    \begin{itemize}
+        \item PHP for REST API and business logic
+        \item Python Flask/FastAPI for ML model serving
+        \item JSON for data interchange
+        \item JWT for secure authentication
+    \end{itemize}
+    
+    \item \textbf{Computer Vision and ML Libraries:}
+    \begin{itemize}
+        \item \textbf{MediaPipe:} Google's framework for pose estimation and body landmark detection
+        \item \textbf{OpenCV:} Image processing, contour detection, and geometric calculations
+        \item \textbf{TensorFlow/PyTorch:} Deep learning frameworks for custom model training
+        \item \textbf{scikit-learn:} Regression models for weight estimation
+        \item \textbf{NumPy/SciPy:} Mathematical computations and statistical analysis
+    \end{itemize}
+    
+    \item \textbf{Database and Storage:}
+    \begin{itemize}
+        \item MySQL for structured data (applications, measurements, club requirements)
+        \item AWS S3 or Google Cloud Storage for media files
+        \item Redis for caching ML model predictions
+    \end{itemize}
+    
+    \item \textbf{Deployment and Infrastructure:}
+    \begin{itemize}
+        \item Docker containers for ML service deployment
+        \item Cloud hosting (AWS, Google Cloud, or Azure) for scalability
+        \item Load balancing for handling multiple concurrent requests
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Application Workflow}
+
+\textbf{Student Perspective:}
+\begin{enumerate}
+    \item Browse available clubs in ARCU app
+    \item Select desired club and view requirements
+    \item Fill out application form with personal information
+    \item Capture or upload full-body photo/video following guidelines
+    \item Submit application
+    \item Receive instant preliminary screening result
+    \item If qualified, proceed to next stage (skills assessment, interview)
+    \item Track application status in real-time
+\end{enumerate}
+
+\textbf{Administrator Perspective:}
+\begin{enumerate}
+    \item Set club-specific height and weight requirements
+    \item Configure tolerance levels and screening criteria
+    \item Review automatically screened applications
+    \item Access detailed measurement analysis and confidence scores
+    \item Manually override decisions for borderline cases
+    \item Generate recruitment analytics and reports
+    \item Communicate with applicants through the system
+\end{enumerate}
+
+\subsection{Expected Outcomes}
+
+The implementation of the computer vision-enhanced ARCU system is expected to deliver:
+
+\begin{itemize}
+    \item \textbf{Screening Efficiency:} 90\% reduction in manual screening time for initial physical requirements
+    \item \textbf{Measurement Accuracy:} Height estimation within ±3-5cm and weight within ±5-8kg accuracy
+    \item \textbf{Instant Feedback:} Applicants receive preliminary results within 30 seconds of submission
+    \item \textbf{Increased Accessibility:} 24/7 application submission without scheduling constraints
+    \item \textbf{Bias Reduction:} Objective, consistent evaluation eliminating subjective human bias in initial screening
+    \item \textbf{Cost Savings:} 60\% reduction in administrative costs associated with physical screening sessions
+    \item \textbf{Improved Applicant Experience:} Higher satisfaction rates due to transparency and immediate feedback
+    \item \textbf{Data-Driven Insights:} Analytics on applicant demographics and recruitment trends for strategic planning
+\end{itemize}
+
+\subsection{Innovation and Contribution}
+
+This study contributes to the field of educational technology and computer vision applications by:
+
+\begin{itemize}
+    \item Introducing automated computer vision-based screening for university club applications
+    \item Developing a practical application of pose estimation and anthropometric analysis in educational settings
+    \item Creating a fair and objective evaluation system that reduces human bias in membership selection
+    \item Establishing a framework for integrating AI-powered screening in student organization management
+    \item Demonstrating the feasibility of mobile-based body measurement estimation for administrative purposes
+    \item Providing a scalable solution applicable to various performance-based organizations beyond universities
+\end{itemize}
+
+\subsection{Ethical Considerations and Privacy}
+
+\begin{itemize}
+    \item \textbf{Data Privacy:} All photos and videos are encrypted and stored securely with strict access controls
+    \item \textbf{Consent:} Applicants provide explicit consent for image analysis and understand how their data is used
+    \item \textbf{Transparency:} Clear explanation of the automated screening process and measurement methodology
+    \item \textbf{Human Oversight:} Final decisions involve human review, especially for borderline cases
+    \item \textbf{Non-Discrimination:} System focuses solely on objective physical measurements required for specific club functions
+    \item \textbf{Data Retention:} Clear policies on how long images are stored and when they are deleted
+    \item \textbf{Appeal Process:} Applicants can request manual review if they believe the automated screening was inaccurate
+\end{itemize}
+
+\end{document}

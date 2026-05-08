@@ -130,6 +130,36 @@ class ApplicationSubmittedPage extends StatelessWidget {
                           ],
                         ),
                       ),
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.blue.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: Colors.blue.withOpacity(0.2),
+                            width: 1,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.assignment, color: Colors.blue, size: 20),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                'You can view your application status anytime in Settings > My Applications.',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: isDark
+                                      ? Colors.grey.shade300
+                                      : Colors.grey.shade700,
+                                  height: 1.5,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                       const SizedBox(height: 32),
                       Transform(
                         transform: Matrix4.identity()..setEntry(3, 2, 0.001),
@@ -137,8 +167,12 @@ class ApplicationSubmittedPage extends StatelessWidget {
                         child: SizedBox(
                           width: double.infinity,
                           child: ElevatedButton(
-                            onPressed: () =>
-                                Navigator.popUntil(context, (r) => r.isFirst),
+                            onPressed: () {
+                              // Pop back 2 times to get to ARCU homepage
+                              // (submitted page -> club details -> homepage)
+                              int count = 0;
+                              Navigator.of(context).popUntil((_) => count++ >= 2);
+                            },
                             style: ElevatedButton.styleFrom(
                               padding: const EdgeInsets.symmetric(vertical: 18),
                               backgroundColor: accent,

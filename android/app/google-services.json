@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "108225566664",
+    "project_id": "arcu-connect",
+    "storage_bucket": "arcu-connect.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:108225566664:android:7a69d08135f4f390ae52fd",
+        "android_client_info": {
+          "package_name": "com.example.centralized_societree"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAjlUY4KZ5ej4TM3ora-ykXFa_QBgrGWds"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

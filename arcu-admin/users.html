@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARCU Admin – Users</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .msg-modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:1000; align-items:center; justify-content:center; }
+    .msg-modal-overlay.open { display:flex; }
+    .msg-modal { background:#fff; border-radius:16px; padding:28px; width:100%; max-width:480px; box-shadow:0 20px 60px rgba(0,0,0,.2); }
+    .msg-modal h3 { margin:0 0 6px; font-size:18px; }
+    .msg-modal p { color:#718096; font-size:13px; margin:0 0 20px; }
+    .msg-modal textarea { width:100%; padding:12px; border:1.5px solid #E2E8F0; border-radius:10px; font-size:14px; resize:vertical; box-sizing:border-box; }
+    .msg-modal input { width:100%; padding:10px 12px; border:1.5px solid #E2E8F0; border-radius:10px; font-size:14px; margin-bottom:12px; box-sizing:border-box; }
+    .msg-modal-actions { display:flex; gap:10px; justify-content:flex-end; margin-top:16px; }
+    .broadcast-bar { display:flex; gap:10px; margin-bottom:16px; align-items:center; flex-wrap:wrap; }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <img src="../assets/images/ARCU.png" alt="ARCU" onerror="this.style.display='none'" />
+      <span>ARCU Admin</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="nav-item"><span class="icon">📊</span> Dashboard</a>
+      <a href="applications.html" class="nav-item"><span class="icon">📋</span> Applications</a>
+      <a href="clubs.html" class="nav-item"><span class="icon">🎭</span> Clubs</a>
+      <a href="users.html" class="nav-item active"><span class="icon">👥</span> Users</a>
+      <a href="announcements.html" class="nav-item"><span class="icon">📢</span> Announcements</a>
+      <a href="events.html" class="nav-item"><span class="icon">📅</span> Events</a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn" id="logoutBtn" style="width:100%;color:white;border:1.5px solid rgba(255,255,255,.4);background:transparent;">🚪 Logout</button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar"><h2>Users</h2></div>
+    <div class="page-content">
+
+      <!-- Broadcast message bar -->
+      <div class="broadcast-bar">
+        <span style="font-weight:600;font-size:14px;">📣 Broadcast to all students:</span>
+        <button class="btn btn-primary" style="padding:8px 18px;font-size:13px;" onclick="openBroadcast()">
+          Send Message to All Students
+        </button>
+      </div>
+
+      <div class="table-card">
+        <div id="usersList"><div class="loading"><div class="spinner"></div>Loading…</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Send Message Modal -->
+<div class="msg-modal-overlay" id="msgModal">
+  <div class="msg-modal">
+    <h3 id="msgModalTitle">📩 Send Message</h3>
+    <p id="msgModalSubtitle">This will pop up on the student's phone screen.</p>
+    <input type="text" id="msgTitle" placeholder="Notification title (e.g. Important Update)" />
+    <textarea id="msgBody" rows="4" placeholder="Type your message here..."></textarea>
+    <div class="msg-modal-actions">
+      <button class="btn btn-outline" onclick="closeMsgModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="sendMsg()">📤 Send Now</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+  import { requireAuth, logout } from "./js/auth.js";
+  import { db } from "./js/firebase-config.js";
+  import { collection, getDocs, doc, updateDoc }
+    from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+  import { sendPushToUser, sendPushToAllStudents } from "./js/onesignal.js";
+
+  let targetUserId = null;
+  let isBroadcast = false;
+
+  function showToast(msg, color = "#2D3748") {
+    const t = document.getElementById("toast");
+    t.textContent = msg; t.style.background = color;
+    t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 3000);
+  }
+
+  window.openBroadcast = () => {
+    isBroadcast = true;
+    targetUserId = null;
+    document.getElementById("msgModalTitle").textContent = "📣 Broadcast to All Students";
+    document.getElementById("msgModalSubtitle").textContent = "This will send a pop-up notification to ALL students.";
+    document.getElementById("msgTitle").value = "";
+    document.getElementById("msgBody").value = "";
+    document.getElementById("msgModal").classList.add("open");
+  };
+
+  window.openSendMsg = (userId, userName) => {
+    isBroadcast = false;
+    targetUserId = userId;
+    document.getElementById("msgModalTitle").textContent = `📩 Message to ${userName}`;
+    document.getElementById("msgModalSubtitle").textContent = "This will pop up on their phone screen immediately.";
+    document.getElementById("msgTitle").value = "";
+    document.getElementById("msgBody").value = "";
+    document.getElementById("msgModal").classList.add("open");
+  };
+
+  window.closeMsgModal = () => {
+    document.getElementById("msgModal").classList.remove("open");
+  };
+
+  window.sendMsg = async () => {
+    const title = document.getElementById("msgTitle").value.trim();
+    const body = document.getElementById("msgBody").value.trim();
+    if (!title || !body) { showToast("Please fill in both title and message", "#E53E3E"); return; }
+
+    const btn = document.querySelector("#msgModal .btn-primary");
+    btn.textContent = "Sending..."; btn.disabled = true;
+
+    let success = false;
+    if (isBroadcast) {
+      success = await sendPushToAllStudents(title, body);
+    } else {
+      success = await sendPushToUser(targetUserId, title, body);
+    }
+
+    btn.textContent = "📤 Send Now"; btn.disabled = false;
+    closeMsgModal();
+    showToast(success ? "Notification sent! ✅" : "Sent (check OneSignal for delivery status)", success ? "#38A169" : "#DD6B20");
+  };
+
+  requireAuth(async () => {
+    const snap = await getDocs(collection(db, "users"));
+    const list = document.getElementById("usersList");
+    if (snap.empty) {
+      list.innerHTML = '<div class="empty-state"><div class="empty-icon">👥</div><p>No users yet</p></div>';
+      return;
+    }
+    const rows = snap.docs.map(d => {
+      const u = d.data();
+      const isStudent = !u.role || u.role === "student";
+      return `<tr>
+        <td><strong>${u.fullName || "–"}</strong></td>
+        <td>${u.email || "–"}</td>
+        <td>${u.studentNumber || "–"}</td>
+        <td>${u.gradeSection || "–"}</td>
+        <td>${u.phone || "–"}</td>
+        <td><span class="badge" style="background:#EBF4FF;color:#1E3A5F;">${u.role || "student"}</span></td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${isStudent
+            ? `<button class="btn btn-primary" style="padding:5px 10px;font-size:12px;" onclick="openSendMsg('${d.id}','${(u.fullName||'Student').replace(/'/g,"\\'")}')">📩 Message</button>`
+            : ''}
+          ${u.role !== "admin"
+            ? `<button class="btn btn-warning" style="padding:5px 10px;font-size:12px;" onclick="makeAdmin('${d.id}')">Make Admin</button>`
+            : `<span style="color:#718096;font-size:13px;">Admin</span>`}
+        </td>
+      </tr>`;
+    }).join("");
+    list.innerHTML = `<table><thead><tr><th>Name</th><th>Email</th><th>Student #</th><th>Grade/Section</th><th>Phone</th><th>Role</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table>`;
+  });
+
+  window.makeAdmin = async (uid) => {
+    if (!confirm("Grant admin access to this user?")) return;
+    await updateDoc(doc(db, "users", uid), { role: "admin" });
+    showToast("User promoted to admin", "#38A169");
+    location.reload();
+  };
+
+  document.getElementById("logoutBtn").addEventListener("click", logout);
+</script>
+</body>
+</html>

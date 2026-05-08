@@ -1,0 +1,98 @@
+<mxfile host="app.diagrams.net" modified="2026-04-07T10:00:00.000Z" agent="cursor" version="24.7.17" type="device">
+  <diagram id="arcu-arch-1" name="ARCU System Architecture">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="CENTRALIZED SOCIETREE / ARCU - System Architecture" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=20;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="420" y="20" width="760" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="users" value="Users&#xa;- Students&#xa;- Super Admin&#xa;- Club Moderators&#xa;- Club Officers" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="220" height="150" as="geometry" />
+        </mxCell>
+
+        <mxCell id="mobile" value="Flutter Mobile App&#xa;(ARCU Module)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="320" y="140" width="240" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="adminweb" value="Admin / Moderator Web UI&#xa;(Future or Existing Admin Panel)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="320" y="260" width="240" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="auth" value="Firebase Authentication&#xa;- Email/Password&#xa;- User Session / UID" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="650" y="100" width="240" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="firestore" value="Cloud Firestore&#xa;Collections: users, clubs, applications,&#xa;announcements, events, messages, feedback&#xa;(+ role assignments)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="650" y="230" width="240" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="storage" value="Firebase Storage&#xa;- CV files&#xa;- Video links/files&#xa;- Profile images" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="650" y="390" width="240" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="phpapi" value="PHP Backend APIs&#xa;(REST endpoints)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="980" y="190" width="220" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="mysql" value="MySQL Database&#xa;Legacy + election + notifications&#xa;+ optional ARCU mirror tables" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1260" y="190" width="240" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rbac" value="RBAC Layer&#xa;- super_admin (global)&#xa;- moderator (per club)&#xa;- officer (per club)&#xa;- student" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="980" y="330" width="300" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dash" value="Role-based Dashboards&#xa;- Super Admin Dashboard&#xa;- Club Moderator Dashboard&#xa;- Officer Dashboard&#xa;- Student Dashboard" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="980" y="490" width="300" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ai" value="AI Services (Optional/Planned)&#xa;- CV Analysis&#xa;- Talent Analytics&#xa;- Role Recommendation&#xa;- Smart Hub Insights" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="650" y="530" width="240" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e1" style="endArrow=block;endFill=1;html=1;strokeWidth=2;" edge="1" parent="1" source="users" target="mobile">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" style="endArrow=block;endFill=1;html=1;strokeWidth=2;" edge="1" parent="1" source="users" target="adminweb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" style="endArrow=block;endFill=1;html=1;strokeWidth=2;" edge="1" parent="1" source="mobile" target="auth">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" style="endArrow=block;endFill=1;html=1;strokeWidth=2;" edge="1" parent="1" source="mobile" target="firestore">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" style="endArrow=block;endFill=1;html=1;strokeWidth=2;" edge="1" parent="1" source="mobile" target="storage">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" style="endArrow=block;endFill=1;html=1;strokeWidth=2;dashed=1;" edge="1" parent="1" source="mobile" target="phpapi">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" style="endArrow=block;endFill=1;html=1;strokeWidth=2;dashed=1;" edge="1" parent="1" source="adminweb" target="phpapi">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" style="endArrow=block;endFill=1;html=1;strokeWidth=2;" edge="1" parent="1" source="phpapi" target="mysql">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="role lookup / claims" style="endArrow=block;endFill=1;html=1;strokeWidth=2;dashed=1;" edge="1" parent="1" source="auth" target="rbac">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="user/club role assignment" style="endArrow=block;endFill=1;html=1;strokeWidth=2;" edge="1" parent="1" source="firestore" target="rbac">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" style="endArrow=block;endFill=1;html=1;strokeWidth=2;" edge="1" parent="1" source="rbac" target="dash">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" style="endArrow=block;endFill=1;html=1;strokeWidth=2;dashed=1;" edge="1" parent="1" source="mobile" target="ai">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" style="endArrow=block;endFill=1;html=1;strokeWidth=2;dashed=1;" edge="1" parent="1" source="ai" target="firestore">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

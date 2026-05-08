@@ -4,7 +4,24 @@ import 'club_details_page.dart';
 import 'search_page.dart';
 import 'coming_soon_page.dart';
 import 'discover_clubs_page.dart';
+import 'my_applications_page.dart';
 import 'services/api_service.dart';
+import '../../../services/user_session.dart';
+
+// ARCU-specific dark mode state (only affects ARCU module)
+class ArcuThemeNotifier extends ChangeNotifier {
+  bool _isDarkMode = false;
+  
+  bool get isDarkMode => _isDarkMode;
+  
+  void toggleTheme() {
+    _isDarkMode = !_isDarkMode;
+    notifyListeners();
+  }
+}
+
+// Global instance for ARCU module only
+final arcuThemeNotifier = ArcuThemeNotifier();
 
 class HomePage extends StatefulWidget {
   final VoidCallback? onToggleTheme;
@@ -113,23 +130,15 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             ),
             actions: [
               IconButton(
-                icon: const Icon(Icons.search, color: Colors.white),
+                icon: Icon(
+                  arcuThemeNotifier.isDarkMode ? Icons.light_mode : Icons.dark_mode,
+                  color: Colors.white,
+                ),
                 onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const SearchPage()),
-                  );
+                  arcuThemeNotifier.toggleTheme();
+                  setState(() {}); // Refresh UI
                 },
-                tooltip: 'Search',
-              ),
-              IconButton(
-                icon: const Icon(Icons.notifications_none, color: Colors.white),
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('No new notifications')),
-                  );
-                },
-                tooltip: 'Notifications',
+                tooltip: arcuThemeNotifier.isDarkMode ? 'Light Mode' : 'Dark Mode',
               ),
             ],
             flexibleSpace: FlexibleSpaceBar(
@@ -182,26 +191,58 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                                 mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 6,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white.withOpacity(0.2),
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(
-                                        color: Colors.white.withOpacity(0.3),
+                                  Row(
+                                    children: [
+                                      Container(
+                                        width: 40,
+                                        height: 40,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(10),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.black.withOpacity(0.2),
+                                              blurRadius: 8,
+                                              offset: const Offset(0, 2),
+                                            ),
+                                          ],
+                                        ),
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(8),
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(4),
+                                            child: Image.asset(
+                                              'assets/images/ARCU.png',
+                                              fit: BoxFit.contain,
+                                            ),
+                                          ),
+                                        ),
                                       ),
-                                    ),
-                                    child: const Text(
-                                      'Welcome back to the Arts & Culture App!',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500,
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 6,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white.withOpacity(0.2),
+                                            borderRadius: BorderRadius.circular(20),
+                                            border: Border.all(
+                                              color: Colors.white.withOpacity(0.3),
+                                            ),
+                                          ),
+                                          child: const Text(
+                                            'Welcome back to the Arts & Culture App!',
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                        ),
                                       ),
-                                    ),
+                                    ],
                                   ),
                                   const SizedBox(height: 12),
                                   Row(
@@ -257,11 +298,13 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           ),
         ],
         body: Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFFF8F9FA), Color(0xFFE9ECEF)],
+              colors: arcuThemeNotifier.isDarkMode
+                  ? [const Color(0xFF1A1A2E), const Color(0xFF16213E)]
+                  : [const Color(0xFFF8F9FA), const Color(0xFFE9ECEF)],
             ),
           ),
           child: CustomScrollView(
@@ -305,6 +348,8 @@ class _Section {
 
 extension _HomePageStateWidgets on _HomePageState {
   Widget _buildChips() {
+    final bool isDark = arcuThemeNotifier.isDarkMode;
+    
     return AnimatedBuilder(
       animation: _fadeAnimation,
       builder: (context, child) {
@@ -336,13 +381,13 @@ extension _HomePageStateWidgets on _HomePageState {
                               ],
                             )
                           : null,
-                      color: isSelected ? null : Colors.white,
+                      color: isSelected ? null : (isDark ? const Color(0xFF2D3748) : Colors.white),
                       borderRadius: BorderRadius.circular(25),
                       boxShadow: [
                         BoxShadow(
                           color: isSelected
                               ? _sections[index].color.withOpacity(0.3)
-                              : Colors.black.withOpacity(0.08),
+                              : Colors.black.withOpacity(isDark ? 0.2 : 0.08),
                           blurRadius: isSelected ? 12 : 6,
                           offset: const Offset(0, 4),
                         ),
@@ -350,7 +395,7 @@ extension _HomePageStateWidgets on _HomePageState {
                       border: Border.all(
                         color: isSelected
                             ? _sections[index].color
-                            : Colors.grey.withOpacity(0.2),
+                            : (isDark ? Colors.grey.shade700 : Colors.grey.withOpacity(0.2)),
                         width: isSelected ? 2 : 1,
                       ),
                     ),
@@ -378,7 +423,7 @@ extension _HomePageStateWidgets on _HomePageState {
                         Text(
                           _sections[index].label,
                           style: TextStyle(
-                            color: isSelected ? Colors.white : Colors.black87,
+                            color: isSelected ? Colors.white : (isDark ? Colors.white : Colors.black87),
                             fontWeight: isSelected
                                 ? FontWeight.w600
                                 : FontWeight.w500,
@@ -398,16 +443,16 @@ extension _HomePageStateWidgets on _HomePageState {
   }
 
   Widget _buildEventsHomePage() {
-    // Use a unique key to force rebuild and fetch fresh data
+    // Fetch data from database via API
     return FutureBuilder<Map<String, List<dynamic>>>(
       key: ValueKey(DateTime.now().millisecondsSinceEpoch),
       future: Future.wait([
         ApiService.getEvents(),
         ApiService.getAnnouncements(),
       ]).then((results) => {
-        'events': results[0],
-        'announcements': results[1],
-      }),
+            'events': results[0],
+            'announcements': results[1],
+          }),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(
@@ -436,12 +481,6 @@ extension _HomePageStateWidgets on _HomePageState {
                     '${snapshot.error}',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Colors.grey[600]),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Make sure XAMPP Apache is running\nand files are in C:\\xampp\\htdocs\\backend_examples\\',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12, color: Colors.grey),
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton.icon(
@@ -478,7 +517,8 @@ extension _HomePageStateWidgets on _HomePageState {
   }
 
   Widget _buildEventsContent(List<dynamic> events, List<dynamic> announcements) {
-
+    final bool isDark = arcuThemeNotifier.isDarkMode;
+    
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -490,8 +530,8 @@ extension _HomePageStateWidgets on _HomePageState {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  const Color(0xFF6C5CE7).withOpacity(0.1),
-                  const Color(0xFF6C5CE7).withOpacity(0.05),
+                  const Color(0xFF6C5CE7).withOpacity(isDark ? 0.2 : 0.1),
+                  const Color(0xFF6C5CE7).withOpacity(isDark ? 0.1 : 0.05),
                 ],
               ),
               borderRadius: BorderRadius.circular(20),
@@ -518,18 +558,18 @@ extension _HomePageStateWidgets on _HomePageState {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Events & Announcements',
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF2D3436),
+                          color: isDark ? Colors.white : const Color(0xFF2D3436),
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'Stay updated with what\'s happening',
-                        style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                        style: TextStyle(fontSize: 14, color: isDark ? Colors.grey[400] : Colors.grey[700]),
                       ),
                     ],
                   ),
@@ -567,12 +607,12 @@ extension _HomePageStateWidgets on _HomePageState {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Upcoming Events',
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF2D3436),
+                  color: isDark ? Colors.white : const Color(0xFF2D3436),
                 ),
               ),
               TextButton(
@@ -593,11 +633,11 @@ extension _HomePageStateWidgets on _HomePageState {
             return Container(
               margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: isDark ? const Color(0xFF2D3748) : Colors.white,
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withOpacity(isDark ? 0.2 : 0.05),
                     blurRadius: 10,
                     offset: const Offset(0, 2),
                   ),
@@ -615,9 +655,10 @@ extension _HomePageStateWidgets on _HomePageState {
                 ),
                 title: Text(
                   event['title'] ?? 'No title',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 16,
+                    color: isDark ? Colors.white : Colors.black87,
                   ),
                 ),
                 subtitle: Padding(
@@ -627,12 +668,12 @@ extension _HomePageStateWidgets on _HomePageState {
                     children: [
                       Text(
                         '${event['date'] ?? ''} • ${event['location'] ?? ''}',
-                        style: TextStyle(color: Colors.grey[700], fontSize: 13),
+                        style: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[700], fontSize: 13),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         event['description'] ?? '',
-                        style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                        style: TextStyle(color: isDark ? Colors.grey[500] : Colors.grey[600], fontSize: 12),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -660,12 +701,12 @@ extension _HomePageStateWidgets on _HomePageState {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Latest Announcements',
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF2D3436),
+                  color: isDark ? Colors.white : const Color(0xFF2D3436),
                 ),
               ),
               TextButton(
@@ -686,11 +727,11 @@ extension _HomePageStateWidgets on _HomePageState {
             return Container(
               margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: isDark ? const Color(0xFF2D3748) : Colors.white,
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withOpacity(isDark ? 0.2 : 0.05),
                     blurRadius: 10,
                     offset: const Offset(0, 2),
                   ),
@@ -708,9 +749,10 @@ extension _HomePageStateWidgets on _HomePageState {
                 ),
                 title: Text(
                   announcement['title'] ?? 'No title',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 16,
+                    color: isDark ? Colors.white : Colors.black87,
                   ),
                 ),
                 subtitle: Padding(
@@ -720,8 +762,8 @@ extension _HomePageStateWidgets on _HomePageState {
                     children: [
                       Text(
                         announcement['club'] ?? '',
-                        style: TextStyle(
-                          color: const Color(0xFF2ECC71),
+                        style: const TextStyle(
+                          color: Color(0xFF2ECC71),
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -729,7 +771,7 @@ extension _HomePageStateWidgets on _HomePageState {
                       const SizedBox(height: 4),
                       Text(
                         announcement['body'] ?? '',
-                        style: TextStyle(color: Colors.grey[700], fontSize: 13),
+                        style: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[700], fontSize: 13),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -768,29 +810,59 @@ extension _HomePageStateWidgets on _HomePageState {
   }
 
   Widget _buildClubsHomePage() {
-    final List<Map<String, String>> clubs = <Map<String, String>>[
-      {
-        'name': 'G-CLIFF',
-        'description': 'Creative arts and design community',
-        'members': '45 members',
-      },
-      {
-        'name': 'Fashion Icon',
-        'description': 'Express yourself through fashion',
-        'members': '38 members',
-      },
-      {
-        'name': 'LGDC',
-        'description': 'Leadership and development',
-        'members': '52 members',
-      },
-      {
-        'name': 'Himig Malaya',
-        'description': 'Music and performance group',
-        'members': '41 members',
-      },
-    ];
+    return FutureBuilder<List<dynamic>>(
+      key: ValueKey('clubs_${DateTime.now().millisecondsSinceEpoch}'),
+      future: ApiService.getClubs(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(
+            child: Padding(
+              padding: EdgeInsets.all(50),
+              child: CircularProgressIndicator(),
+            ),
+          );
+        }
 
+        if (snapshot.hasError) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.error_outline, size: 60, color: Colors.red),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Error loading clubs',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '${snapshot.error}',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.grey[600]),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton.icon(
+                    onPressed: () => setState(() {}),
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Retry'),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+
+        final clubs = snapshot.data ?? [];
+        return _buildClubsContent(clubs);
+      },
+    );
+  }
+
+  Widget _buildClubsContent(List<dynamic> clubs) {
+    final bool isDark = arcuThemeNotifier.isDarkMode;
+    
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -801,8 +873,8 @@ extension _HomePageStateWidgets on _HomePageState {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  const Color(0xFF00B894).withOpacity(0.1),
-                  const Color(0xFF00B894).withOpacity(0.05),
+                  const Color(0xFF00B894).withOpacity(isDark ? 0.2 : 0.1),
+                  const Color(0xFF00B894).withOpacity(isDark ? 0.1 : 0.05),
                 ],
               ),
               borderRadius: BorderRadius.circular(20),
@@ -829,18 +901,18 @@ extension _HomePageStateWidgets on _HomePageState {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Your Clubs',
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF2D3436),
+                          color: isDark ? Colors.white : const Color(0xFF2D3436),
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'Connect with your communities',
-                        style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                        style: TextStyle(fontSize: 14, color: isDark ? Colors.grey[400] : Colors.grey[700]),
                       ),
                     ],
                   ),
@@ -854,17 +926,17 @@ extension _HomePageStateWidgets on _HomePageState {
               Expanded(
                 child: _StatBox(
                   icon: Icons.group,
-                  value: '4',
-                  label: 'Joined',
+                  value: '${clubs.length}',
+                  label: 'Available',
                   color: const Color(0xFF00B894),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: _StatBox(
-                  icon: Icons.explore,
-                  value: '12',
-                  label: 'Available',
+                  icon: Icons.people,
+                  value: '${clubs.fold<int>(0, (sum, c) => sum + ((c['members_count'] as int?) ?? 0))}',
+                  label: 'Total Members',
                   color: const Color(0xFF00B894),
                 ),
               ),
@@ -874,12 +946,12 @@ extension _HomePageStateWidgets on _HomePageState {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'My Clubs',
+              Text(
+                'Clubs',
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF2D3436),
+                  color: isDark ? Colors.white : const Color(0xFF2D3436),
                 ),
               ),
               TextButton(
@@ -894,15 +966,15 @@ extension _HomePageStateWidgets on _HomePageState {
             ],
           ),
           const SizedBox(height: 12),
-          ...clubs.map((club) {
+          ...clubs.take(4).map((club) {
             return Container(
               margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: isDark ? const Color(0xFF2D3748) : Colors.white,
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withOpacity(isDark ? 0.2 : 0.05),
                     blurRadius: 10,
                     offset: const Offset(0, 2),
                   ),
@@ -919,10 +991,11 @@ extension _HomePageStateWidgets on _HomePageState {
                   child: const Icon(Icons.groups, color: Color(0xFF00B894)),
                 ),
                 title: Text(
-                  club['name']!,
-                  style: const TextStyle(
+                  club['name'] ?? 'Unknown Club',
+                  style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 16,
+                    color: isDark ? Colors.white : Colors.black87,
                   ),
                 ),
                 subtitle: Padding(
@@ -931,13 +1004,13 @@ extension _HomePageStateWidgets on _HomePageState {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        club['description']!,
-                        style: TextStyle(color: Colors.grey[700], fontSize: 13),
+                        club['description'] ?? '',
+                        style: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[700], fontSize: 13),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        club['members']!,
-                        style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                        '${club['members_count'] ?? 0} members',
+                        style: TextStyle(color: isDark ? Colors.grey[500] : Colors.grey[600], fontSize: 12),
                       ),
                     ],
                   ),
@@ -947,12 +1020,14 @@ extension _HomePageStateWidgets on _HomePageState {
                   color: Color(0xFF00B894),
                 ),
                 onTap: () {
+                  final clubId = club['id'] is int ? club['id'] : int.tryParse(club['id'].toString()) ?? 0;
                   Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (_) => ClubDetailsPage(
-                        clubName: club['name']!,
-                        clubDescription: club['description']!,
+                        clubName: club['name'] ?? 'Unknown Club',
+                        clubDescription: club['description'] ?? '',
+                        clubId: clubId,
                       ),
                     ),
                   );
@@ -988,6 +1063,7 @@ extension _HomePageStateWidgets on _HomePageState {
   }
 
   Widget _buildOtherHomePage() {
+    final bool isDark = arcuThemeNotifier.isDarkMode;
     final List<Map<String, dynamic>> options = <Map<String, dynamic>>[
       {
         'title': 'Settings',
@@ -1021,8 +1097,8 @@ extension _HomePageStateWidgets on _HomePageState {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  const Color(0xFF74B9FF).withOpacity(0.1),
-                  const Color(0xFF74B9FF).withOpacity(0.05),
+                  const Color(0xFF74B9FF).withOpacity(isDark ? 0.2 : 0.1),
+                  const Color(0xFF74B9FF).withOpacity(isDark ? 0.1 : 0.05),
                 ],
               ),
               borderRadius: BorderRadius.circular(20),
@@ -1049,18 +1125,18 @@ extension _HomePageStateWidgets on _HomePageState {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'More Options',
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF2D3436),
+                          color: isDark ? Colors.white : const Color(0xFF2D3436),
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'Settings and app information',
-                        style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                        style: TextStyle(fontSize: 14, color: isDark ? Colors.grey[400] : Colors.grey[700]),
                       ),
                     ],
                   ),
@@ -1073,11 +1149,11 @@ extension _HomePageStateWidgets on _HomePageState {
             return Container(
               margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: isDark ? const Color(0xFF2D3748) : Colors.white,
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withOpacity(isDark ? 0.2 : 0.05),
                     blurRadius: 10,
                     offset: const Offset(0, 2),
                   ),
@@ -1095,16 +1171,17 @@ extension _HomePageStateWidgets on _HomePageState {
                 ),
                 title: Text(
                   option['title']!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 16,
+                    color: isDark ? Colors.white : Colors.black87,
                   ),
                 ),
                 subtitle: Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
                     option['description']!,
-                    style: TextStyle(color: Colors.grey[700], fontSize: 13),
+                    style: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[700], fontSize: 13),
                   ),
                 ),
                 trailing: const Icon(
@@ -1112,12 +1189,44 @@ extension _HomePageStateWidgets on _HomePageState {
                   color: Color(0xFF74B9FF),
                 ),
                 onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => ComingSoonPage(title: option['title']!),
-                    ),
-                  );
+                  if (option['title'] == 'Feedback') {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const FeedbackPage(),
+                      ),
+                    );
+                  } else if (option['title'] == 'About') {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const AboutPage(),
+                      ),
+                    );
+                  } else if (option['title'] == 'Help Center') {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const HelpCenterPage(),
+                      ),
+                    );
+                  } else if (option['title'] == 'Settings') {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => SettingsPage(
+                          onThemeChanged: () => setState(() {}),
+                        ),
+                      ),
+                    );
+                  } else {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ComingSoonPage(title: option['title']!),
+                      ),
+                    );
+                  }
                 },
               ),
             );
@@ -1267,7 +1376,10 @@ extension _HomePageStateWidgets on _HomePageState {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [_primaryColor, _secondaryColor],
+            colors: [
+              const Color(0xFF911C2C),
+              const Color(0xFF6B1521),
+            ],
           ),
         ),
         child: Center(
@@ -1280,23 +1392,27 @@ extension _HomePageStateWidgets on _HomePageState {
                   return Transform.scale(
                     scale: 0.8 + (0.2 * _loadingAnimation.value),
                     child: Container(
-                      width: 120,
-                      height: 120,
+                      width: 140,
+                      height: 140,
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
+                        color: Colors.white,
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.white.withOpacity(0.3),
+                            color: Colors.black.withOpacity(0.2),
                             blurRadius: 20,
                             spreadRadius: 5,
                           ),
                         ],
                       ),
-                      child: const Icon(
-                        Icons.palette,
-                        size: 60,
-                        color: Colors.white,
+                      child: ClipOval(
+                        child: Padding(
+                          padding: const EdgeInsets.all(15),
+                          child: Image.asset(
+                            'assets/images/ARCU.png',
+                            fit: BoxFit.contain,
+                          ),
+                        ),
                       ),
                     ),
                   );
@@ -1309,7 +1425,7 @@ extension _HomePageStateWidgets on _HomePageState {
                   return Opacity(
                     opacity: 0.5 + (0.5 * _loadingAnimation.value),
                     child: const Text(
-                      'Arts & Culture App',
+                      'Arts & Culture Hub',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 24,
@@ -1320,13 +1436,22 @@ extension _HomePageStateWidgets on _HomePageState {
                   );
                 },
               ),
+              const SizedBox(height: 8),
+              const Text(
+                'USTP Oroquieta',
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontSize: 14,
+                  letterSpacing: 0.5,
+                ),
+              ),
               const SizedBox(height: 20),
               SizedBox(
                 width: 200,
                 child: LinearProgressIndicator(
                   backgroundColor: Colors.white.withOpacity(0.3),
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    Colors.white.withOpacity(0.8),
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    Colors.white,
                   ),
                 ),
               ),
@@ -1353,14 +1478,16 @@ class _StatBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? const Color(0xFF2D3748) : Colors.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: color.withOpacity(0.1),
+            color: color.withOpacity(isDark ? 0.2 : 0.1),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -1391,7 +1518,7 @@ class _StatBox extends StatelessWidget {
                 ),
                 Text(
                   label,
-                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                  style: TextStyle(fontSize: 12, color: isDark ? Colors.grey[400] : Colors.grey[600]),
                 ),
               ],
             ),
@@ -1774,6 +1901,14 @@ class MyClubsPage extends StatelessWidget {
                       color: Colors.transparent,
                       child: InkWell(
                         onTap: () {
+                          // Map club names to IDs (these should match database IDs)
+                          final clubIdMap = {
+                            'G-CLIFF': 1,
+                            'Fashion Icon': 2,
+                            'LGDC': 3,
+                            'Himig Malaya': 4,
+                          };
+                          final clubId = clubIdMap[clubName] ?? 0;
                           Navigator.push(
                             context,
                             MaterialPageRoute(
@@ -1781,6 +1916,7 @@ class MyClubsPage extends StatelessWidget {
                                 clubName: clubName,
                                 clubDescription:
                                     'Learn more and join $clubName',
+                                clubId: clubId,
                               ),
                             ),
                           );
@@ -1903,73 +2039,95 @@ class MyClubsPage extends StatelessWidget {
   }
 }
 
-class UpcomingEventsPage extends StatelessWidget {
+class UpcomingEventsPage extends StatefulWidget {
   const UpcomingEventsPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final List<Map<String, String>> events = <Map<String, String>>[
-      {
-        'title': 'Orientation Day',
-        'date': 'Tomorrow',
-        'location': 'Main Auditorium',
-        'description': 'Welcome new students to our Arts & Culture community.',
-      },
-      {
-        'title': 'Club Fair',
-        'date': 'In 3 days',
-        'location': 'Activity Center',
-        'description': 'Explore all clubs and sign up for the ones you love.',
-      },
-      {
-        'title': 'Music Night',
-        'date': 'Next week',
-        'location': 'Open Grounds',
-        'description':
-            'An evening of performances from Himig Malaya & friends.',
-      },
-    ];
+  State<UpcomingEventsPage> createState() => _UpcomingEventsPageState();
+}
 
+class _UpcomingEventsPageState extends State<UpcomingEventsPage> {
+  late Future<List<dynamic>> _eventsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _eventsFuture = ApiService.getEvents();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Upcoming Events'),
         backgroundColor: const Color(0xFF6C5CE7),
         foregroundColor: Colors.white,
       ),
-      body: ListView.separated(
-        padding: const EdgeInsets.all(16),
-        itemCount: events.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
-        itemBuilder: (context, index) {
-          final event = events[index];
-          return Card(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            elevation: 3,
-            child: ListTile(
-              contentPadding: const EdgeInsets.all(16),
-              leading: CircleAvatar(
-                backgroundColor: const Color(0xFF6C5CE7).withOpacity(0.12),
-                child: const Icon(Icons.event, color: Color(0xFF6C5CE7)),
-              ),
-              title: Text(
-                event['title']!,
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      body: FutureBuilder<List<dynamic>>(
+        future: _eventsFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const SizedBox(height: 4),
-                  Text('${event['date']} • ${event['location']}'),
-                  const SizedBox(height: 4),
-                  Text(
-                    event['description']!,
-                    style: const TextStyle(color: Colors.black87),
+                  const Icon(Icons.error_outline, size: 48, color: Colors.red),
+                  const SizedBox(height: 16),
+                  Text('Error: ${snapshot.error}'),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () => setState(() {
+                      _eventsFuture = ApiService.getEvents();
+                    }),
+                    child: const Text('Retry'),
                   ),
                 ],
               ),
-            ),
+            );
+          }
+          final events = snapshot.data ?? [];
+          if (events.isEmpty) {
+            return const Center(child: Text('No upcoming events'));
+          }
+          return ListView.separated(
+            padding: const EdgeInsets.all(16),
+            itemCount: events.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 12),
+            itemBuilder: (context, index) {
+              final event = events[index];
+              return Card(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                elevation: 3,
+                child: ListTile(
+                  contentPadding: const EdgeInsets.all(16),
+                  leading: CircleAvatar(
+                    backgroundColor: const Color(0xFF6C5CE7).withOpacity(0.12),
+                    child: const Icon(Icons.event, color: Color(0xFF6C5CE7)),
+                  ),
+                  title: Text(
+                    event['title'] ?? 'No title',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 4),
+                      Text('${event['date'] ?? ''} • ${event['location'] ?? ''}'),
+                      const SizedBox(height: 4),
+                      Text(
+                        event['description'] ?? '',
+                        style: const TextStyle(color: Colors.black87),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
           );
         },
       ),
@@ -1977,66 +2135,110 @@ class UpcomingEventsPage extends StatelessWidget {
   }
 }
 
-class AnnouncementsPage extends StatelessWidget {
+class AnnouncementsPage extends StatefulWidget {
   const AnnouncementsPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final List<Map<String, String>> announcements = <Map<String, String>>[
-      {
-        'title': 'G-CLIFF Recruitment',
-        'body':
-            'We are looking for new creatives and designers. Apply before Friday.',
-      },
-      {
-        'title': 'Fashion Icon General Assembly',
-        'body':
-            'All members are invited to our GA this Saturday. Dress to express!',
-      },
-      {
-        'title': 'LGDC Leadership Camp',
-        'body':
-            'Join our weekend camp and learn core leadership and facilitation skills.',
-      },
-    ];
+  State<AnnouncementsPage> createState() => _AnnouncementsPageState();
+}
 
+class _AnnouncementsPageState extends State<AnnouncementsPage> {
+  late Future<List<dynamic>> _announcementsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _announcementsFuture = ApiService.getAnnouncements();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Announcements'),
         backgroundColor: const Color(0xFF2ECC71),
         foregroundColor: Colors.white,
       ),
-      body: ListView.separated(
-        padding: const EdgeInsets.all(16),
-        itemCount: announcements.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
-        itemBuilder: (context, index) {
-          final item = announcements[index];
-          return Card(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            elevation: 2,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
+      body: FutureBuilder<List<dynamic>>(
+        future: _announcementsFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    item['title']!,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    item['body']!,
-                    style: TextStyle(color: Colors.grey[800], fontSize: 14),
+                  const Icon(Icons.error_outline, size: 48, color: Colors.red),
+                  const SizedBox(height: 16),
+                  Text('Error: ${snapshot.error}'),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () => setState(() {
+                      _announcementsFuture = ApiService.getAnnouncements();
+                    }),
+                    child: const Text('Retry'),
                   ),
                 ],
               ),
-            ),
+            );
+          }
+          final announcements = snapshot.data ?? [];
+          if (announcements.isEmpty) {
+            return const Center(child: Text('No announcements'));
+          }
+          return ListView.separated(
+            padding: const EdgeInsets.all(16),
+            itemCount: announcements.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 12),
+            itemBuilder: (context, index) {
+              final item = announcements[index];
+              return Card(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                elevation: 2,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (item['club'] != null) ...[
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF2ECC71).withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            item['club'],
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF2ECC71),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                      ],
+                      Text(
+                        item['title'] ?? 'No title',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        item['body'] ?? '',
+                        style: TextStyle(color: Colors.grey[800], fontSize: 14),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
           );
         },
       ),
@@ -2049,67 +2251,1096 @@ class AboutPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    
     return Scaffold(
       appBar: AppBar(
-        title: const Text('About Arts & Culture Hub'),
-        backgroundColor: const Color.fromARGB(255, 121, 3, 3),
+        title: const Text('About ARCU'),
+        backgroundColor: const Color(0xFF911C2C),
         foregroundColor: Colors.white,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'What is this app?',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'This Arts & Culture Hub is a central place for students to discover '
-              'clubs, explore upcoming events, and stay updated with announcements '
-              'from different organizations on campus.',
-              style: TextStyle(fontSize: 15, height: 1.4),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Our mission',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'We aim to make it easier for every student to connect with creative, '
-              'cultural, and leadership-focused communities. The app brings together '
-              'clubs like G-CLIFF, Fashion Icon, LGDC, and Himig Malaya in one '
-              'simple dashboard so you can join, participate, and stay informed.',
-              style: TextStyle(fontSize: 15, height: 1.4),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'What you can do here',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              '• Browse and join clubs that match your interests.\n'
-              '• See upcoming events and important dates.\n'
-              '• Read announcements from your organizations.\n'
-              '• Manage your membership and explore new opportunities.',
-              style: TextStyle(fontSize: 15, height: 1.4),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'This app is a work in progress and will continue to grow with more '
-              'features to support your campus experience.',
-              style: TextStyle(
-                fontSize: 14,
-                height: 1.4,
-                color: Colors.grey[700],
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: isDark
+                ? [const Color(0xFF1A1A2E), const Color(0xFF16213E)]
+                : [const Color(0xFFF8F9FA), const Color(0xFFE9ECEF)],
+          ),
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // App Logo/Header
+              Center(
+                child: Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF911C2C).withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Column(
+                    children: [
+                      const Icon(
+                        Icons.palette,
+                        size: 60,
+                        color: Color(0xFF911C2C),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Arts & Culture Hub',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? Colors.white : const Color(0xFF2D3436),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'USTP Oroquieta Campus',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: isDark ? Colors.grey[400] : Colors.grey[600],
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF911C2C),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Text(
+                          'Version 1.0.0',
+                          style: TextStyle(color: Colors.white, fontSize: 12),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
+              const SizedBox(height: 24),
+              
+              // Empowering Students Section
+              _buildSection(
+                context,
+                icon: Icons.school,
+                title: 'Empowering USTP Oroquieta Students',
+                content: 'The Arts & Culture Hub (ARCU) is designed specifically for USTP Oroquieta students '
+                    'to enhance their campus experience. We believe that every student deserves easy access '
+                    'to creative and cultural opportunities that enrich their university journey.',
+                isDark: isDark,
+              ),
+              
+              // What We Offer Section
+              _buildSection(
+                context,
+                icon: Icons.star,
+                title: 'What We Offer',
+                content: '• Discover and join clubs that match your passions\n'
+                    '• Stay updated with real-time event notifications\n'
+                    '• Connect with like-minded students and mentors\n'
+                    '• Build leadership skills through club activities\n'
+                    '• Showcase your talents in campus events\n'
+                    '• Create lasting memories and friendships',
+                isDark: isDark,
+              ),
+              
+              // Our Clubs Section
+              _buildSection(
+                context,
+                icon: Icons.groups,
+                title: 'Our Vibrant Clubs',
+                content: '🎵 G-CLEF - A talented music band that collaborates to create and perform music across different genres. They entertain, inspire, and connect with audiences through live performances and musical events.\n\n'
+                    '💃 LGDC (Likhang Galaw Dance Company) - A collective of passionate dancers dedicated to expressing creativity, culture, and emotion through movement. They showcase various dance styles and deliver energetic, meaningful performances.\n\n'
+                    '🎤 Himig Malaya - A choir group of dedicated singers who harmonize their voices to perform a wide range of musical pieces. They promote teamwork, discipline, and artistic expression through vocal performances.\n\n'
+                    '👗 Fashion Icon - A fashion and style community that celebrates creativity in fashion design, styling, and self-expression.\n\n'
+                    'Each club offers unique opportunities for personal growth, skill development, '
+                    'and unforgettable experiences!',
+                isDark: isDark,
+              ),
+              
+              // Benefits Section
+              _buildSection(
+                context,
+                icon: Icons.thumb_up,
+                title: 'Benefits for Students',
+                content: '✓ Develop soft skills like teamwork and communication\n'
+                    '✓ Build your portfolio with real projects\n'
+                    '✓ Network with industry professionals\n'
+                    '✓ Gain certificates for club participation\n'
+                    '✓ Enhance your resume with leadership roles\n'
+                    '✓ Make lifelong friends who share your interests',
+                isDark: isDark,
+              ),
+              
+              // Mission Section
+              _buildSection(
+                context,
+                icon: Icons.flag,
+                title: 'Our Mission',
+                content: 'To create a unified platform that connects USTP Oroquieta students with '
+                    'arts and cultural organizations, fostering creativity, leadership, and community '
+                    'engagement. We aim to make campus life more vibrant, inclusive, and memorable '
+                    'for every student.',
+                isDark: isDark,
+              ),
+              
+              const SizedBox(height: 20),
+              
+              // Footer
+              Center(
+                child: Column(
+                  children: [
+                    Text(
+                      'Made with ❤️ for USTP Oroquieta',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: isDark ? Colors.grey[400] : Colors.grey[600],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '© 2025 Societree - All Rights Reserved',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: isDark ? Colors.grey[500] : Colors.grey[500],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+  
+  Widget _buildSection(BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String content,
+    required bool isDark,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF2D3748) : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(isDark ? 0.2 : 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF911C2C).withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, color: const Color(0xFF911C2C), size: 24),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? Colors.white : const Color(0xFF2D3436),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            content,
+            style: TextStyle(
+              fontSize: 14,
+              height: 1.6,
+              color: isDark ? Colors.grey[300] : Colors.grey[700],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// Help Center Page with FAQs and Support
+class HelpCenterPage extends StatelessWidget {
+  const HelpCenterPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Help Center'),
+        backgroundColor: const Color(0xFF911C2C),
+        foregroundColor: Colors.white,
+      ),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: isDark
+                ? [const Color(0xFF1A1A2E), const Color(0xFF16213E)]
+                : [const Color(0xFFF8F9FA), const Color(0xFFE9ECEF)],
+          ),
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      const Color(0xFF911C2C).withOpacity(0.1),
+                      const Color(0xFF911C2C).withOpacity(0.05),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF911C2C).withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.support_agent,
+                        color: Color(0xFF911C2C),
+                        size: 32,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'How can we help you?',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: isDark ? Colors.white : const Color(0xFF2D3436),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Find answers to common questions',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: isDark ? Colors.grey[400] : Colors.grey[600],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              
+              // FAQs Section
+              Text(
+                'Frequently Asked Questions',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : const Color(0xFF2D3436),
+                ),
+              ),
+              const SizedBox(height: 16),
+              
+              _buildFAQItem(
+                context,
+                question: 'How do I join a club?',
+                answer: 'To join a club, go to the Clubs section, select the club you\'re interested in, '
+                    'and tap "Join this club". Fill out the application form with your details and submit. '
+                    'The club moderators will review your application and notify you of the result.',
+                isDark: isDark,
+              ),
+              
+              _buildFAQItem(
+                context,
+                question: 'How do I view upcoming events?',
+                answer: 'Navigate to the Events section from the home screen. You\'ll see all upcoming events '
+                    'from various clubs. You can also view club-specific events by going to a club\'s page '
+                    'and tapping "View events".',
+                isDark: isDark,
+              ),
+              
+              _buildFAQItem(
+                context,
+                question: 'How do I check my messages?',
+                answer: 'Go to your Profile section and tap on "Messages". Here you\'ll find all notifications '
+                    'and messages from club moderators, including application status updates and announcements.',
+                isDark: isDark,
+              ),
+              
+              _buildFAQItem(
+                context,
+                question: 'Can I join multiple clubs?',
+                answer: 'Yes! You can join as many clubs as you want. We encourage students to explore '
+                    'different interests and participate in various activities across multiple organizations.',
+                isDark: isDark,
+              ),
+              
+              _buildFAQItem(
+                context,
+                question: 'How do I submit feedback?',
+                answer: 'Go to the "Other" section and tap on "Feedback". You can share your thoughts, '
+                    'suggestions, or report any issues you encounter. Your feedback helps us improve the app!',
+                isDark: isDark,
+              ),
+              
+              _buildFAQItem(
+                context,
+                question: 'How do I switch between light and dark mode?',
+                answer: 'Tap the sun/moon icon in the top right corner of the Dashboard to toggle between '
+                    'light and dark mode. Your preference will be applied throughout the app.',
+                isDark: isDark,
+              ),
+              
+              const SizedBox(height: 24),
+              
+              // Support Section
+              Text(
+                'Need More Help?',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : const Color(0xFF2D3436),
+                ),
+              ),
+              const SizedBox(height: 16),
+              
+              _buildSupportCard(
+                context,
+                icon: Icons.email,
+                title: 'Email Support',
+                subtitle: 'arcu.support@ustp.edu.ph',
+                description: 'Send us an email and we\'ll respond within 24-48 hours',
+                isDark: isDark,
+              ),
+              
+              _buildSupportCard(
+                context,
+                icon: Icons.location_on,
+                title: 'Visit Us',
+                subtitle: 'USTP Oroquieta Campus',
+                description: 'Student Affairs Office, Second Floor, IT Building',
+                isDark: isDark,
+              ),
+              
+              _buildSupportCard(
+                context,
+                icon: Icons.access_time,
+                title: 'Office Hours',
+                subtitle: 'Monday - Friday',
+                description: '8:00 AM - 5:00 PM (except holidays)',
+                isDark: isDark,
+              ),
+              
+              const SizedBox(height: 24),
+              
+              // Tips Section
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF2ECC71).withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: const Color(0xFF2ECC71).withOpacity(0.3),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.lightbulb,
+                      color: Color(0xFF2ECC71),
+                      size: 28,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Pro Tip',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: isDark ? Colors.white : const Color(0xFF2D3436),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Enable notifications to never miss important updates from your clubs!',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: isDark ? Colors.grey[300] : Colors.grey[700],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+  
+  Widget _buildFAQItem(BuildContext context, {
+    required String question,
+    required String answer,
+    required bool isDark,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF2D3748) : Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(isDark ? 0.2 : 0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: ExpansionTile(
+        tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        leading: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: const Color(0xFF911C2C).withOpacity(0.1),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: const Icon(
+            Icons.help_outline,
+            color: Color(0xFF911C2C),
+            size: 20,
+          ),
+        ),
+        title: Text(
+          question,
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: isDark ? Colors.white : const Color(0xFF2D3436),
+          ),
+        ),
+        children: [
+          Text(
+            answer,
+            style: TextStyle(
+              fontSize: 14,
+              height: 1.5,
+              color: isDark ? Colors.grey[300] : Colors.grey[700],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+  
+  Widget _buildSupportCard(BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required String description,
+    required bool isDark,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF2D3748) : Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(isDark ? 0.2 : 0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFF74B9FF).withOpacity(0.1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: const Color(0xFF74B9FF), size: 24),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? Colors.white : const Color(0xFF2D3436),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: const Color(0xFF74B9FF),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  description,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: isDark ? Colors.grey[400] : Colors.grey[600],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// Settings Page
+class SettingsPage extends StatefulWidget {
+  final VoidCallback? onThemeChanged;
+  
+  const SettingsPage({super.key, this.onThemeChanged});
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  String _studentName = 'Loading...';
+  String _studentId = 'Loading...';
+  String _course = 'Loading...';
+  String _year = 'Loading...';
+  String _section = 'Loading...';
+  String _email = 'Loading...';
+  String _phoneNumber = 'Loading...';
+  
+  @override
+  void initState() {
+    super.initState();
+    _loadStudentInfo();
+  }
+  
+  Future<void> _loadStudentInfo() async {
+    final studentId = UserSession.studentId ?? '';
+    if (studentId.isNotEmpty) {
+      try {
+        final profile = await ApiService.getStudentProfile(studentId);
+        if (mounted) {
+          setState(() {
+            _studentName = profile['full_name'] ?? profile['name'] ?? 'Unknown';
+            _studentId = studentId;
+            _course = profile['course'] ?? 'N/A';
+            _year = profile['year']?.toString() ?? 'N/A';
+            _section = profile['section'] ?? 'N/A';
+            _email = profile['email'] ?? 'N/A';
+            _phoneNumber = profile['phone_number'] ?? 'N/A';
+          });
+        }
+      } catch (e) {
+        if (mounted) {
+          setState(() {
+            _studentName = 'Unable to load';
+            _studentId = studentId;
+            _course = 'N/A';
+            _year = 'N/A';
+            _section = 'N/A';
+            _email = 'N/A';
+            _phoneNumber = 'N/A';
+          });
+        }
+      }
+    } else {
+      setState(() {
+        _studentName = 'Not logged in';
+        _studentId = 'N/A';
+        _course = 'N/A';
+        _year = 'N/A';
+        _section = 'N/A';
+        _email = 'N/A';
+        _phoneNumber = 'N/A';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isDark = arcuThemeNotifier.isDarkMode;
+    
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Settings'),
+        backgroundColor: const Color(0xFF911C2C),
+        foregroundColor: Colors.white,
+      ),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: isDark
+                ? [const Color(0xFF1A1A2E), const Color(0xFF16213E)]
+                : [const Color(0xFFF8F9FA), const Color(0xFFE9ECEF)],
+          ),
+        ),
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            // Account Info Section
+            _buildSectionHeader('Account Information', Icons.person, isDark),
+            const SizedBox(height: 12),
+            _buildInfoCard(
+              icon: Icons.badge,
+              title: 'Student ID',
+              value: _studentId,
+              isDark: isDark,
+            ),
+            const SizedBox(height: 8),
+            _buildInfoCard(
+              icon: Icons.person_outline,
+              title: 'Name',
+              value: _studentName,
+              isDark: isDark,
+            ),
+            const SizedBox(height: 8),
+            _buildInfoCard(
+              icon: Icons.school,
+              title: 'Course',
+              value: _course,
+              isDark: isDark,
+            ),
+            const SizedBox(height: 8),
+            _buildInfoCard(
+              icon: Icons.calendar_today,
+              title: 'Year Level',
+              value: _year,
+              isDark: isDark,
+            ),
+            const SizedBox(height: 8),
+            _buildInfoCard(
+              icon: Icons.class_,
+              title: 'Section',
+              value: _section,
+              isDark: isDark,
+            ),
+            const SizedBox(height: 8),
+            _buildInfoCard(
+              icon: Icons.email,
+              title: 'Email',
+              value: _email,
+              isDark: isDark,
+            ),
+            const SizedBox(height: 8),
+            _buildInfoCard(
+              icon: Icons.phone,
+              title: 'Phone Number',
+              value: _phoneNumber,
+              isDark: isDark,
+            ),
+            
+            const SizedBox(height: 24),
+            
+            // Appearance Section
+            _buildSectionHeader('Appearance', Icons.palette, isDark),
+            const SizedBox(height: 12),
+            _buildSettingCard(
+              icon: Icons.dark_mode,
+              title: 'Dark Mode',
+              subtitle: 'Switch between light and dark theme',
+              isDark: isDark,
+              trailing: Switch(
+                value: arcuThemeNotifier.isDarkMode,
+                onChanged: (value) {
+                  arcuThemeNotifier.toggleTheme();
+                  widget.onThemeChanged?.call();
+                  setState(() {});
+                },
+                activeColor: const Color(0xFF911C2C),
+              ),
+            ),
+            
+            const SizedBox(height: 24),
+            
+            // App Section
+            _buildSectionHeader('App', Icons.apps, isDark),
+            const SizedBox(height: 12),
+            _buildActionCard(
+              icon: Icons.assignment,
+              title: 'My Applications',
+              subtitle: 'View your submitted club applications',
+              isDark: isDark,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const MyApplicationsPage()),
+                );
+              },
+            ),
+            const SizedBox(height: 8),
+            _buildActionCard(
+              icon: Icons.email,
+              title: 'Contact Developers',
+              subtitle: 'Get in touch with the development team',
+              isDark: isDark,
+              onTap: () {
+                _showContactDialog(context, isDark);
+              },
+            ),
+            const SizedBox(height: 8),
+            _buildInfoCard(
+              icon: Icons.info_outline,
+              title: 'App Version',
+              value: 'v1.0.0',
+              isDark: isDark,
+            ),
+            
+            const SizedBox(height: 32),
+            
+            // Footer
+            Center(
+              child: Text(
+                '© 2025 ARCU - USTP Oroquieta',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: isDark ? Colors.grey[500] : Colors.grey[600],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
+  }
+  
+  Widget _buildSectionHeader(String title, IconData icon, bool isDark) {
+    return Row(
+      children: [
+        Icon(
+          icon,
+          size: 20,
+          color: const Color(0xFF911C2C),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: isDark ? Colors.white : const Color(0xFF2D3436),
+          ),
+        ),
+      ],
+    );
+  }
+  
+  Widget _buildSettingCard({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required bool isDark,
+    required Widget trailing,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF2D3748) : Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(isDark ? 0.2 : 0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: const Color(0xFF911C2C).withOpacity(0.1),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, color: const Color(0xFF911C2C), size: 22),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? Colors.white : Colors.black87,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: isDark ? Colors.grey[400] : Colors.grey[600],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          trailing,
+        ],
+      ),
+    );
+  }
+  
+  Widget _buildInfoCard({
+    required IconData icon,
+    required String title,
+    required String value,
+    required bool isDark,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF2D3748) : Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(isDark ? 0.2 : 0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: const Color(0xFF74B9FF).withOpacity(0.1),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, color: const Color(0xFF74B9FF), size: 22),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: isDark ? Colors.grey[400] : Colors.grey[600],
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? Colors.white : Colors.black87,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+  
+  Widget _buildActionCard({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required bool isDark,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF2D3748) : Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(isDark ? 0.2 : 0.05),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: const Color(0xFF2ECC71).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: const Color(0xFF2ECC71), size: 22),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? Colors.white : Colors.black87,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isDark ? Colors.grey[400] : Colors.grey[600],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.chevron_right,
+              color: isDark ? Colors.grey[400] : Colors.grey[600],
             ),
           ],
         ),
       ),
+    );
+  }
+  
+  void _showContactDialog(BuildContext context, bool isDark) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: isDark ? const Color(0xFF2D3748) : Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Row(
+          children: [
+            const Icon(Icons.email, color: Color(0xFF74B9FF)),
+            const SizedBox(width: 8),
+            Text(
+              'Contact Developer',
+              style: TextStyle(color: isDark ? Colors.white : Colors.black87),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Have questions, suggestions, or found a bug? Reach out to me!',
+              style: TextStyle(color: isDark ? Colors.grey[300] : Colors.grey[700]),
+            ),
+            const SizedBox(height: 16),
+            _buildContactItem(Icons.person, 'Name', 'Junjhey Brylle Damas', isDark),
+            const SizedBox(height: 8),
+            _buildContactItem(Icons.email, 'Email', 'Junjhey@gmail.com', isDark),
+            const SizedBox(height: 8),
+            _buildContactItem(Icons.phone, 'Contact Number', '09978855771', isDark),
+            const SizedBox(height: 8),
+            _buildContactItem(Icons.school, 'Department', 'BSIT - USTP Oroquieta', isDark),
+            const SizedBox(height: 8),
+            _buildContactItem(Icons.location_on, 'Location', 'USTP Oroquieta Campus', isDark),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+  
+  Widget _buildContactItem(IconData icon, String label, String value, bool isDark) {
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: const Color(0xFF74B9FF)),
+        const SizedBox(width: 8),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                color: isDark ? Colors.grey[500] : Colors.grey[500],
+              ),
+            ),
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: isDark ? Colors.white : Colors.black87,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -2499,8 +3730,53 @@ class _ActionCard extends StatelessWidget {
 }
 
 /// Redesigned profile popup matching the provided mockups.
-class NewProfilePopup extends StatelessWidget {
+class NewProfilePopup extends StatefulWidget {
   const NewProfilePopup({super.key});
+
+  @override
+  State<NewProfilePopup> createState() => _NewProfilePopupState();
+}
+
+class _NewProfilePopupState extends State<NewProfilePopup> {
+  String _fullName = 'Loading...';
+  String _studentId = '';
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProfile();
+  }
+
+  Future<void> _loadProfile() async {
+    final studentId = UserSession.studentId ?? '';
+    if (studentId.isEmpty) {
+      setState(() {
+        _fullName = 'Guest';
+        _isLoading = false;
+      });
+      return;
+    }
+
+    try {
+      final result = await ApiService.getStudentProfile(studentId);
+      if (mounted) {
+        setState(() {
+          _fullName = result['full_name'] ?? result['first_name'] ?? studentId;
+          _studentId = studentId;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _fullName = studentId;
+          _studentId = studentId;
+          _isLoading = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -2546,21 +3822,21 @@ class NewProfilePopup extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 16),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Junijhey Damas',
-                                style: TextStyle(
+                                _isLoading ? 'Loading...' : _fullName,
+                                style: const TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              SizedBox(height: 4),
+                              const SizedBox(height: 4),
                               Text(
-                                'Student • Arts & Culture',
-                                style: TextStyle(
+                                _studentId.isNotEmpty ? '$_studentId • Arts & Culture' : 'Student • Arts & Culture',
+                                style: const TextStyle(
                                   fontSize: 13,
                                   color: Colors.grey,
                                 ),
@@ -2581,10 +3857,11 @@ class NewProfilePopup extends StatelessWidget {
                             badgeText: '9+',
                             onTap: () {
                               Navigator.pop(context); // Close profile popup
+                              // TODO: Replace with actual user ID from authentication
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) => const MessagesPage(),
+                                  builder: (_) => MessagesPage(userId: UserSession.studentId ?? ''),
                                 ),
                               );
                             },
@@ -2596,9 +3873,13 @@ class NewProfilePopup extends StatelessWidget {
                             icon: Icons.settings_outlined,
                             label: 'Settings',
                             onTap: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Settings coming soon'),
+                              Navigator.pop(context); // Close profile popup
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => SettingsPage(
+                                    onThemeChanged: () {},
+                                  ),
                                 ),
                               );
                             },
@@ -2614,9 +3895,11 @@ class NewProfilePopup extends StatelessWidget {
                             icon: Icons.chat_bubble_outline,
                             label: 'Feedback',
                             onTap: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Feedback coming soon'),
+                              Navigator.pop(context); // Close profile popup
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const FeedbackPage(),
                                 ),
                               );
                             },
@@ -2897,61 +4180,54 @@ class _QuickActionChip extends StatelessWidget {
   }
 }
 
-class MessagesPage extends StatelessWidget {
-  const MessagesPage({super.key});
+class MessagesPage extends StatefulWidget {
+  final String userId;
+  const MessagesPage({super.key, required this.userId});
+
+  @override
+  State<MessagesPage> createState() => _MessagesPageState();
+}
+
+class _MessagesPageState extends State<MessagesPage> {
+  List<Map<String, dynamic>> _messages = [];
+  int _unreadCount = 0;
+  bool _isLoading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadMessages();
+  }
+
+  Future<void> _loadMessages() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+    
+    try {
+      final result = await ApiService.getMessages(widget.userId);
+      if (mounted) {
+        setState(() {
+          _messages = List<Map<String, dynamic>>.from(result['messages'] ?? []);
+          _unreadCount = result['unread_count'] ?? 0;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = e.toString();
+          _isLoading = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    // Sample messages data - will be replaced with database later
-    final List<Map<String, dynamic>> messages = [
-      {
-        'sender': 'Admin',
-        'title': 'Welcome to Arts & Culture App!',
-        'body':
-            'We\'re excited to have you join our community. Explore clubs, events, and connect with fellow students.',
-        'time': '2 hours ago',
-        'isRead': false,
-        'type': 'announcement',
-      },
-      {
-        'sender': 'G-CLIFF Admin',
-        'title': 'Upcoming Design Workshop',
-        'body':
-            'Join us this Saturday for a hands-on design workshop. All skill levels welcome!',
-        'time': '1 day ago',
-        'isRead': false,
-        'type': 'event',
-      },
-      {
-        'sender': 'Fashion Icon',
-        'title': 'Fashion Show Registration Open',
-        'body':
-            'Registration for our annual fashion show is now open. Sign up before spots fill up!',
-        'time': '2 days ago',
-        'isRead': true,
-        'type': 'event',
-      },
-      {
-        'sender': 'LGDC',
-        'title': 'Leadership Training Session',
-        'body':
-            'Our next leadership training session will focus on team building and communication skills.',
-        'time': '3 days ago',
-        'isRead': true,
-        'type': 'announcement',
-      },
-      {
-        'sender': 'Himig Malaya',
-        'title': 'Music Night Rehearsal',
-        'body':
-            'Reminder: Rehearsal for Music Night is scheduled for tomorrow at 6 PM. See you there!',
-        'time': '4 days ago',
-        'isRead': true,
-        'type': 'reminder',
-      },
-    ];
-
-    final int unreadCount = messages.where((m) => !m['isRead']).length;
+    final int unreadCount = _unreadCount;
 
     return Scaffold(
       body: Container(
@@ -3072,13 +4348,54 @@ class MessagesPage extends StatelessWidget {
                 ),
               ),
             ),
+            if (_isLoading)
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.all(50),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              )
+            else if (_error != null)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    children: [
+                      const Icon(Icons.error_outline, size: 48, color: Colors.red),
+                      const SizedBox(height: 16),
+                      Text('Error: $_error'),
+                      const SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: _loadMessages,
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            else if (_messages.isEmpty)
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.all(50),
+                  child: Center(
+                    child: Column(
+                      children: [
+                        Icon(Icons.inbox_outlined, size: 64, color: Colors.grey),
+                        SizedBox(height: 16),
+                        Text('No messages yet', style: TextStyle(color: Colors.grey, fontSize: 16)),
+                      ],
+                    ),
+                  ),
+                ),
+              )
+            else
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               sliver: SliverList(
                 delegate: SliverChildBuilderDelegate((context, index) {
-                  final message = messages[index];
-                  final isRead = message['isRead'] as bool;
-                  final type = message['type'] as String;
+                  final message = _messages[index];
+                  final isRead = message['is_read'] == true || message['is_read'] == 1;
+                  final type = message['type']?.toString() ?? 'notification';
 
                   Color getTypeColor() {
                     switch (type) {
@@ -3172,7 +4489,7 @@ class MessagesPage extends StatelessWidget {
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Text(
-                                      message['sender'] as String,
+                                      message['sender']?.toString() ?? 'Admin',
                                       style: const TextStyle(fontSize: 18),
                                     ),
                                   ),
@@ -3183,7 +4500,7 @@ class MessagesPage extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    message['title'] as String,
+                                    message['title']?.toString() ?? message['subject']?.toString() ?? 'No Subject',
                                     style: const TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
@@ -3191,7 +4508,7 @@ class MessagesPage extends StatelessWidget {
                                   ),
                                   const SizedBox(height: 12),
                                   Text(
-                                    message['body'] as String,
+                                    message['body']?.toString() ?? message['message']?.toString() ?? '',
                                     style: TextStyle(
                                       fontSize: 14,
                                       color: Colors.grey[700],
@@ -3200,7 +4517,7 @@ class MessagesPage extends StatelessWidget {
                                   ),
                                   const SizedBox(height: 12),
                                   Text(
-                                    message['time'] as String,
+                                    message['created_at']?.toString() ?? '',
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: Colors.grey[500],
@@ -3250,7 +4567,7 @@ class MessagesPage extends StatelessWidget {
                                       children: [
                                         Expanded(
                                           child: Text(
-                                            message['sender'] as String,
+                                            message['sender']?.toString() ?? 'Admin',
                                             style: TextStyle(
                                               fontSize: 16,
                                               fontWeight: FontWeight.w700,
@@ -3273,7 +4590,7 @@ class MessagesPage extends StatelessWidget {
                                     ),
                                     const SizedBox(height: 6),
                                     Text(
-                                      message['title'] as String,
+                                      message['title']?.toString() ?? message['subject']?.toString() ?? 'No Subject',
                                       style: TextStyle(
                                         fontSize: 15,
                                         fontWeight: FontWeight.w600,
@@ -3284,7 +4601,7 @@ class MessagesPage extends StatelessWidget {
                                     ),
                                     const SizedBox(height: 6),
                                     Text(
-                                      message['body'] as String,
+                                      message['body']?.toString() ?? message['message']?.toString() ?? '',
                                       style: TextStyle(
                                         fontSize: 13,
                                         color: Colors.grey[600],
@@ -3318,7 +4635,7 @@ class MessagesPage extends StatelessWidget {
                                         ),
                                         const Spacer(),
                                         Text(
-                                          message['time'] as String,
+                                          message['created_at']?.toString() ?? '',
                                           style: TextStyle(
                                             fontSize: 12,
                                             color: Colors.grey[500],
@@ -3335,10 +4652,251 @@ class MessagesPage extends StatelessWidget {
                       ),
                     ),
                   );
-                }, childCount: messages.length),
+                }, childCount: _messages.length),
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class FeedbackPage extends StatefulWidget {
+  const FeedbackPage({super.key});
+
+  @override
+  State<FeedbackPage> createState() => _FeedbackPageState();
+}
+
+class _FeedbackPageState extends State<FeedbackPage> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _messageController = TextEditingController();
+  bool _isSubmitting = false;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _messageController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submitFeedback() async {
+    if (!_formKey.currentState!.validate()) return;
+    
+    setState(() => _isSubmitting = true);
+    
+    try {
+      final success = await ApiService.submitFeedback(
+        _nameController.text.trim(),
+        _emailController.text.trim(),
+        _messageController.text.trim(),
+      );
+      
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      
+      if (success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Feedback submitted successfully!'),
+            backgroundColor: Colors.green,
+          ),
+        );
+        Navigator.pop(context);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Failed to submit feedback. Please try again.'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Feedback'),
+        backgroundColor: const Color(0xFF6C5CE7),
+        foregroundColor: Colors.white,
+      ),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFF8F9FA), Color(0xFFE9ECEF)],
+          ),
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        const Color(0xFF6C5CE7).withOpacity(0.1),
+                        const Color(0xFF6C5CE7).withOpacity(0.05),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: const Color(0xFF6C5CE7).withOpacity(0.2),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF6C5CE7).withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: const Icon(
+                          Icons.rate_review,
+                          color: Color(0xFF6C5CE7),
+                          size: 32,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Share Your Feedback',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF2D3436),
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Help us improve your experience',
+                              style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.05),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    children: [
+                      TextFormField(
+                        controller: _nameController,
+                        decoration: InputDecoration(
+                          labelText: 'Your Name',
+                          prefixIcon: const Icon(Icons.person_outline),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        validator: (v) => (v == null || v.isEmpty) ? 'Please enter your name' : null,
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: InputDecoration(
+                          labelText: 'Email Address',
+                          prefixIcon: const Icon(Icons.email_outlined),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        validator: (v) => (v == null || !v.contains('@')) ? 'Please enter a valid email' : null,
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _messageController,
+                        maxLines: 5,
+                        decoration: InputDecoration(
+                          labelText: 'Your Feedback',
+                          alignLabelWithHint: true,
+                          prefixIcon: const Padding(
+                            padding: EdgeInsets.only(bottom: 80),
+                            child: Icon(Icons.message_outlined),
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        validator: (v) => (v == null || v.isEmpty) ? 'Please enter your feedback' : null,
+                      ),
+                      const SizedBox(height: 24),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: _isSubmitting ? null : _submitFeedback,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF6C5CE7),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: _isSubmitting
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                  ),
+                                )
+                              : const Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.send),
+                                    SizedBox(width: 8),
+                                    Text('Submit Feedback', style: TextStyle(fontSize: 16)),
+                                  ],
+                                ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

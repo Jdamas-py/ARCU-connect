@@ -1,0 +1,393 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{times}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{amsmath}
+
+\doublespacing
+
+\begin{document}
+
+\chapter{METHODOLOGY}
+
+\section{Research Methodology}
+
+The development of ARCU-Connect will utilize the \textbf{Rapid Application Development (RAD)} methodology, an agile approach specifically selected to ensure maximum flexibility and continuous alignment with the Arts and Culture organizations' operational standards through iterative prototyping and active user feedback. The RAD model begins with the \textbf{Requirements Planning} phase, which involves comprehensive data gathering through interviews and operational observations with ARCU administrators, club officers, faculty advisers, and student members of Fashion Icon, LGDC, G-Cleff, and Himig Malaya.
+
+During this phase, researchers will identify essential system mechanics, specifically mapping the logic required for the AI-powered talent scoring engine, the club membership application workflow, and the role-based access control constraints that govern what students, club officers, and administrators can view and perform within the platform.
+
+Following requirement analysis, the \textbf{User Design} phase focuses on meticulously planning the system architecture and interfaces. This involves selecting cross-platform technologies such as Flutter for the mobile application and Firebase as the backend-as-a-service platform, alongside structuring detailed data models to support the AI scoring pipeline, club management workflows, and the integrated Smart Hub announcement feed.
+
+Instead of rigid sequential coding, the \textbf{Rapid Construction} phase builds the system through rapid prototyping cycles. Developers will engineer functional prototypes of core modules, including the club application and scoring engine, the Talent DNA profiling system, and the AI-assisted evaluation pipeline, allowing for immediate feedback and necessary adjustments from club officers and administrators based on real-world recruitment workflows.
+
+Finally, the \textbf{Cutover} phase encompasses comprehensive deployment protocols and system testing, including unit tests, integration tests, and User Acceptance Testing (UAT). Rigorous accuracy testing will be performed on the AI scoring engine and the talent analytics module to guarantee system reliability, concluding with thorough documentation and orientation sessions to ensure a seamless transition for the ARCU organizations.
+
+\section{Data Gathering Procedure}
+
+To ensure that ARCU-Connect accurately addresses the operational bottlenecks of the Arts and Culture organizations at USTP Oroquieta, the researchers will employ a targeted qualitative approach to data collection. The data gathering procedures will be executed in alignment with the Requirements Planning phase of the RAD methodology, utilizing the following techniques:
+
+\begin{itemize}
+    \item \textbf{Key Informant Interviews:} Semi-structured interviews will be conducted with primary system stakeholders, specifically ARCU administrators, club officers of Fashion Icon, LGDC, G-Cleff, and Himig Malaya, and faculty advisers. These interviews will be crucial for extracting core system requirements and identifying specific workflow bottlenecks, such as the administrative burden of manual membership screening, the logistical challenges of consolidating application evaluations from multiple officers, and the critical inefficiencies surrounding talent profiling and scheduling conflicts.
+
+    \item \textbf{Document and Archive Analysis:} A thorough review of the organizations' existing administrative documents will be performed. The researchers will collect current membership application forms and evaluation rubrics to map the distinct scoring logic into the system's AI-powered evaluation engine. Furthermore, an audit of existing announcement and event management practices will be conducted to establish the structural requirements for the integrated Smart Hub feed and the event management module.
+\end{itemize}
+
+The synthesized data from these procedures will directly inform the architectural framework, database schema, and AI pipeline of the proposed ARCU-Connect platform.
+
+\subsection{Research Instrument}
+
+To systematically gather the necessary data, the researchers will utilize specific, targeted instruments designed to assess both the operational workflows of the users and the technical requirements of the system:
+
+\begin{itemize}
+    \item \textbf{Semi-Structured Interview Guide:} A researcher-made interview guide will be formulated specifically for ARCU administrators, club officers, faculty advisers, and student members. The interview questions were adopted and adapted from established Requirements Elicitation frameworks. The adapted instrument utilizes open-ended questions targeting specific workflow deficiencies, logistical friction during recruitment, and talent evaluation requirements.
+
+    \item \textbf{Documentary Analysis Matrix:} A matrix will be used to audit the organizations' existing physical and digital records. This instrument will record the evaluation criteria required to translate current paper-based rubrics into the system's AI scoring engine, specifically mapping the distinct talent assessment logic required for each club type (vocal range for G-Cleff and Himig Malaya, pose synchronization for LGDC, and physical verification for Fashion Icon).
+
+    \item \textbf{Software Evaluation Questionnaire:} Following the rapid construction phase, a standardized survey instrument based on the \textbf{ISO 25010 Software Quality} model will be utilized. This questionnaire will be administered to the purposively selected respondents after they test the ARCU-Connect prototype, utilizing a 5-point Likert scale to quantitatively measure the system's functional suitability, usability, and reliability.
+\end{itemize}
+
+\subsection{Sampling Method}
+
+The researchers will employ \textbf{Purposive Sampling} to identify and select the respondents for the data gathering procedures. Because ARCU-Connect is a highly specialized organizational management tool, random sampling would not yield the accurate technical requirements needed for system development. Instead, the researchers will purposely select key personnel within the ARCU organizations who possess direct, specialized knowledge of the club recruitment and management workflows.
+
+The study targets a total of \textbf{20 respondents}, purposefully selected based on the following criteria:
+
+\begin{itemize}
+    \item \textbf{1 ARCU Administrator:} Selected to define the overall organizational workflows, system access controls, and the parameters governing club management and event coordination.
+    \item \textbf{4 Club Officers (one per club — Fashion Icon, LGDC, G-Cleff, Himig Malaya):} Selected to define the recruitment mechanics, the specific evaluation pain points experienced during auditions, and the talent assessment criteria required for each club's distinct evaluation logic.
+    \item \textbf{15 Student Members (across all four clubs):} Selected specifically from current and prospective club members to define the user experience requirements for the application portal, talent profile dashboard, and the Smart Hub announcement feed.
+\end{itemize}
+
+By utilizing purposive sampling, the researchers will ensure that the feature set of ARCU-Connect is dictated directly by the platform's intended end-users and administrators, thereby guaranteeing the system's practical relevance and usability.
+
+\subsection{Statistical Treatment of Data}
+
+To systematically analyze the data gathered during the testing and evaluation phase of the ARCU-Connect platform, the researchers will utilize two distinct statistical approaches to evaluate the system's software quality and its AI scoring performance.
+
+\subsubsection*{1. Weighted Mean (Software Quality Evaluation)}
+
+To evaluate the overall acceptability, usability, and functionality of the mobile application and web-based admin panel, the researchers will deploy a survey questionnaire based on the \textbf{ISO 25010 Software Quality} standard. The responses gathered using a 5-point Likert scale will be tallied and calculated using the weighted mean formula:
+
+\begin{equation}
+\bar{x} = \frac{\sum fx}{N}
+\end{equation}
+
+Where:
+\begin{itemize}
+    \item $\bar{x}$ = Weighted Mean
+    \item $\sum fx$ = Sum of the products of the frequency and the unit weight
+    \item $N$ = Total number of respondents
+\end{itemize}
+
+To interpret the gathered data from the Likert scale, the following standard interpretation table will be utilized:
+
+\begin{table}[h!]
+\centering
+\caption{Likert Scale Interpretation Table}
+\begin{tabular}{ccc}
+\toprule
+\textbf{Scale} & \textbf{Range} & \textbf{Qualitative Interpretation} \\
+\midrule
+5 & 4.50 -- 5.00 & Highly Acceptable (Strongly Agree) \\
+4 & 3.50 -- 4.49 & Acceptable (Agree) \\
+3 & 2.50 -- 3.49 & Moderately Acceptable (Neutral) \\
+2 & 1.50 -- 2.49 & Less Acceptable (Disagree) \\
+1 & 1.00 -- 1.49 & Not Acceptable (Strongly Disagree) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection*{2. AI Scoring Accuracy Metrics}
+
+To objectively evaluate the performance of the AI-powered talent scoring engine, the researchers will utilize standard machine learning evaluation metrics. The primary metric used to validate the model's predictive performance will be \textbf{Accuracy}, calculated as follows:
+
+\begin{equation}
+\text{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN}
+\end{equation}
+
+Where:
+\begin{itemize}
+    \item $TP$ = True Positives (Correctly recommended applicants)
+    \item $TN$ = True Negatives (Correctly identified non-qualifying applicants)
+    \item $FP$ = False Positives (Incorrectly recommended applicants)
+    \item $FN$ = False Negatives (Missed qualifying applicants)
+\end{itemize}
+
+Additional metrics such as \textbf{Precision} $\left(\frac{TP}{TP+FP}\right)$ and \textbf{Recall} $\left(\frac{TP}{TP+FN}\right)$ will also be derived to ensure the scoring algorithm does not disproportionately favor one evaluation outcome over another.
+
+\section{Description of the Current System}
+
+Currently, the four Arts and Culture organizations under ARCU-Connect — \textbf{Fashion Icon, LGDC, G-Cleff, and Himig Malaya} — manage their membership recruitment and organizational operations through a highly fragmented, manual, and semi-digital workflow. This existing setup presents significant administrative bottlenecks across three primary areas: the recruitment and screening process, event and announcement management, and talent profiling.
+
+During recruitment periods, club officers primarily rely on physical application forms and in-person auditions to evaluate prospective members. Once auditions conclude, officers must manually consolidate evaluation scores from multiple assessors. This process is highly susceptible to human computation errors and inconsistency, as different officers apply subjective and varying evaluation criteria. This consumes valuable administrative time and delays the official announcement of accepted members.
+
+Furthermore, the current method for managing announcements and events is highly fragmented, relying heavily on social media platforms such as Facebook Messenger and word-of-mouth. Because there is no centralized information hub, students frequently miss important announcements, and club officers must repeatedly re-post information across multiple channels. This creates significant communication bottlenecks and information fragmentation.
+
+Finally, the existing infrastructure lacks the necessary talent profiling and analytical capabilities required for a modern organizational management system. Because the current system relies entirely on self-reported talent data and subjective officer evaluations, there is no objective, data-driven mechanism for assessing applicant suitability. Furthermore, as senior members graduate, the lack of a centralized talent database leads to a loss of institutional memory and artistic standards, significantly hindering the organizations' ability to maintain consistent quality across recruitment cycles.
+
+\section{System Architecture and Development}
+
+ARCU-Connect utilizes a modern, multi-tiered \textbf{Client-Server architecture} powered by Firebase as the backend-as-a-service platform. This structure ensures that data processing, AI scoring, and role-based access control are handled securely on the backend while providing a fast and responsive interface for end-users through the Flutter mobile application and the web-based admin panel.
+
+The architecture is systematically divided into four primary components:
+
+\subsubsection*{1. Presentation Layer (Client-Side)}
+
+This layer represents the user interfaces where stakeholders interact with the system. It is divided into two environments:
+
+\begin{itemize}
+    \item \textbf{Mobile Application (Flutter):} Primarily designed for student members and club applicants. It provides access to the club discovery portal, membership application forms, personal Talent DNA profiles, event listings, and the Smart Hub announcement feed.
+    \item \textbf{Web-Based Admin Panel:} Designed for ARCU administrators and club officers. It features a comprehensive interface for managing club applications, scoring applicants, managing events and announcements, viewing club member lists, and accessing the administrative dashboard.
+\end{itemize}
+
+\subsubsection*{2. Application Logic Layer (Firebase Backend)}
+
+The Firebase backend acts as the core processing hub of ARCU-Connect. It manages real-time data synchronization between the mobile application and the admin panel through \textbf{Cloud Firestore}, a NoSQL document database. This layer houses the AI-powered scoring engine, which evaluates club applications based on predefined criteria and generates Talent DNA scores for each applicant. Furthermore, it integrates \textbf{Firebase Authentication} to enforce role-based access control across all user types.
+
+\subsubsection*{3. AI Scoring and Talent Analytics Pipeline}
+
+When a student submits a club application, the data passes through an isolated processing pipeline before results are made available to club officers:
+
+\begin{itemize}
+    \item \textbf{The Scoring Engine:} The AI pipeline evaluates the applicant's submitted data — including responses to application questions, self-reported skills, and relevant background information — against predefined club-specific criteria. The engine generates a structured \textbf{Talent DNA score} with a detailed breakdown across multiple evaluation dimensions.
+    \item \textbf{The Recommendation Engine:} Based on the computed Talent DNA scores, the system classifies applicants into recommendation tiers: \textit{Highly Recommended}, \textit{Recommended}, \textit{Conditionally Recommended}, \textit{For Consideration}, and \textit{Not Recommended}. The Approve button for an applicant is locked when the score falls below the minimum recommendation threshold, ensuring that only qualified applicants can be formally accepted.
+\end{itemize}
+
+\subsubsection*{4. Data Access Layer (Cloud Firestore)}
+
+The foundational layer consists of the Cloud Firestore database, which securely stores user credentials, club data, application records, event information, announcements, and AI-generated talent scores. To enforce role-based access, Firestore Security Rules are applied at the database level, ensuring that students can only access their own profile data and approved club information, while administrators and club officers retain full access to application records and scoring data.
+
+\subsection{Overview of the Proposed System}
+
+The proposed \textbf{ARCU-Connect: An Integrated Organizational Management System with AI-Powered Talent Analytics} is an integrated solution designed to modernize the recruitment, evaluation, and organizational management workflows of the four Arts and Culture organizations at USTP Oroquieta. The system utilizes a hybrid architecture combining a \textbf{Flutter-based Mobile Application} for student access and a \textbf{Web-Based Admin Panel} for administrative management.
+
+ARCU-Connect is organized into five distinct, interconnected modules:
+
+\begin{itemize}
+    \item \textbf{Club Discovery and Application Module (Mobile):} Allows students to browse all four ARCU clubs, view club descriptions and member lists, and submit formal membership applications through a structured digital form.
+    \item \textbf{AI-Powered Scoring and Evaluation Module (Admin Web):} Provides club officers and administrators with an AI-assisted scoring interface. The engine evaluates submitted applications and generates Talent DNA scores with detailed breakdowns. The Approve button is conditionally locked based on the computed score to enforce minimum qualification standards.
+    \item \textbf{Talent DNA Profile Module (Mobile):} Displays each student's AI-evaluated scores from their club applications, providing a personalized talent profile that tracks their performance across multiple evaluation dimensions.
+    \item \textbf{Event and Announcement Management Module (Hybrid):} Allows administrators to create, edit, and delete events and announcements through the admin panel. Students can view upcoming events and announcements through the Smart Hub feed on the mobile application.
+    \item \textbf{Smart Hub Module (Mobile):} An integrated, personalized feed that aggregates announcements and upcoming events from all four clubs into a single, unified information stream for each student.
+\end{itemize}
+
+\subsection{System Objectives}
+
+\textbf{General Objective:} To develop ARCU-Connect, an Integrated Organizational Management System with AI-Powered Talent Analytics, that modernizes and functionally unifies the recruitment, evaluation, and organizational management workflows of the Arts and Culture organizations at USTP Oroquieta.
+
+\textbf{Specific Objectives:}
+
+\begin{enumerate}
+    \item To design a \textbf{Club Application and Discovery Module} that eliminates paper-based recruitment by providing students with a digital application portal and club officers with a centralized application management dashboard.
+    \item To develop an \textbf{AI-Powered Scoring Engine} that evaluates club applications and generates structured Talent DNA scores with detailed breakdowns across multiple evaluation dimensions, enforcing minimum qualification thresholds through a conditional approval mechanism.
+    \item To construct a \textbf{Talent DNA Profile System} that maintains a persistent, AI-evaluated talent profile for each student, tracking their performance across all club applications.
+    \item To implement an \textbf{Event and Announcement Management Module} that allows administrators to create and manage club events and announcements through the web admin panel, with real-time synchronization to the student-facing mobile application.
+    \item To integrate a \textbf{Smart Hub} within the mobile application that aggregates and personalizes the announcement and event feed for each student based on their club affiliations.
+    \item To enforce \textbf{Role-Based Access Control (RBAC)} that assigns distinct access privileges to Administrators, Club Officers, and Students, ensuring data security and operational integrity across all system modules.
+\end{enumerate}
+
+\subsection{System Tools Requirements}
+
+This section outlines the specific hardware and software technologies that will be utilized in the development and deployment of the ARCU-Connect platform to ensure cross-platform compatibility, real-time data synchronization, and efficient AI scoring capabilities.
+
+\begin{table}[h!]
+\centering
+\caption{Programming Languages}
+\begin{tabular}{ll}
+\toprule
+\textbf{Programming Language} & \textbf{Version} \\
+\midrule
+Flutter (Dart) & 3.38.9 \\
+JavaScript (ES2025) & ES2025 \\
+HTML5 & 5.0 \\
+CSS3 & 3.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Hardware Minimum Requirements}
+\begin{tabular}{ll}
+\toprule
+\textbf{Component} & \textbf{Specifications} \\
+\midrule
+Mobile Processor & Minimum Snapdragon 400 \\
+Mobile Memory (RAM) & Minimum 3 GB RAM \\
+Mobile Storage & Minimum 100 MB available space \\
+Web Client Processor & Minimum Intel Core i3 \\
+Web Client Memory (RAM) & Minimum 4 GB RAM \\
+Web Client Display & Minimum resolution of 1280x720 (720p) \\
+Web Client Connectivity & Stable Internet connection \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Software Requirements}
+\begin{tabular}{ll}
+\toprule
+\textbf{Application} & \textbf{Version} \\
+\midrule
+Visual Studio Code (IDE) & Latest Version \\
+Android Studio & Latest Version \\
+Firebase Console & Latest Stable \\
+Google Chrome / Edge & Latest Stable \\
+Flutter SDK & 3.38.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{System Flow/Functions}
+
+The ARCU-Connect system operates through a strict, sequential pipeline that ensures data integrity from initial club application submission to final membership approval. The system functions can be divided into three primary phases: \textbf{Application Submission}, \textbf{AI Scoring and Evaluation}, and \textbf{Membership Management}.
+
+During the initial phase, a student browses the available clubs through the mobile application, selects a club to apply to, and submits a formal application form with their personal information, academic details, and responses to club-specific evaluation questions. The system validates the submission and stores the application record in Cloud Firestore.
+
+In the second phase, the AI Scoring Engine processes the submitted application data, evaluates the applicant against predefined club-specific criteria, and generates a structured Talent DNA score with a detailed breakdown. The computed score is stored in the application record and made available to club officers through the admin panel. Based on the score, the system classifies the applicant into a recommendation tier and conditionally enables or disables the Approve button to enforce minimum qualification standards.
+
+The final phase governs the membership management workflow. Club officers review the AI-generated scores and recommendation tiers, provide optional written feedback, and make a final approval or rejection decision. Approved applicants are formally added to the club's member list, and their Talent DNA profile is updated to reflect the evaluation results. Students are notified of the decision through the mobile application.
+
+\subsection{Scope and Limitations of the System}
+
+\textbf{Scope of the System:}
+
+ARCU-Connect is strictly bounded to managing the recruitment, evaluation, and organizational operations of the four Arts and Culture organizations — Fashion Icon, LGDC, G-Cleff, and Himig Malaya — at USTP Oroquieta. The system encompasses the following functionalities:
+
+\begin{itemize}
+    \item \textbf{Target Users:} The system is exclusively designed to support three distinct user roles under a strict Role-Based Access Control (RBAC) architecture: ARCU Administrators, Club Officers, and IT Students.
+    \item \textbf{Club Application and AI Evaluation:} The system provides a mobile application for students to submit club applications and an AI-powered scoring engine for club officers to evaluate applicants with structured Talent DNA scores.
+    \item \textbf{Event and Announcement Management:} The system provides a web-based admin panel for creating and managing club events and announcements, with real-time synchronization to the student-facing mobile application.
+    \item \textbf{Smart Hub:} The system provides a personalized, aggregated information feed for students that consolidates announcements and events from all four clubs.
+    \item \textbf{Talent DNA Profiling:} The system maintains a persistent AI-evaluated talent profile for each student, tracking their performance across all club applications.
+\end{itemize}
+
+\textbf{Limitations of the System:}
+
+\begin{itemize}
+    \item \textbf{Network Dependency:} As a cloud-hosted, Client-Server architecture, both the web and mobile platforms require a stable and active internet connection to authenticate users, sync application data, and execute the AI scoring pipeline. The system does not support offline application submission or local caching of evaluation data.
+    \item \textbf{Profile Picture Storage:} Profile pictures are stored as Base64-encoded data URIs directly within Cloud Firestore due to the absence of Firebase Storage integration. This approach is optimized for speed but limits the maximum image resolution that can be stored.
+    \item \textbf{AI Scoring Scope:} The AI scoring engine evaluates applicants based on their submitted application responses and self-reported data. It does not perform real-time physical verification (such as height measurement or vocal range analysis) and relies on the accuracy of the data provided by the applicant.
+    \item \textbf{External Communication:} ARCU-Connect functions purely as an organizational management and recruitment platform. It does not feature a built-in messaging or communication module. Students and officers must utilize external communication platforms for direct correspondence.
+\end{itemize}
+
+\subsection{Calendar of Activities}
+
+The development and implementation of ARCU-Connect follows a structured timeline aligned with the Rapid Application Development (RAD) methodology. To ensure flexibility and continuous alignment with the ARCU organizations' operational standards, the project schedule is divided into iterative cycles.
+
+The timeline allocates specific durations for \textbf{Requirements Planning}, where the AI scoring parameters and role-based access control rules are established with club officers and administrators. This is followed by \textbf{User Design and Prototyping} for both the mobile application and the web-based admin panel. The core of the timeline is dedicated to \textbf{Rapid Construction}, where backend development — including the AI scoring engine, the Smart Hub feed, and the event management module — occurs simultaneously with rigorous system testing in overlapping iterations. Finally, the \textbf{Cutover} phase encompasses final security validation, user training, and official system deployment.
+
+\begin{table}[h!]
+\centering
+\caption{Calendar of Activities}
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Activity} & \textbf{M1} & \textbf{M2} & \textbf{M3} & \textbf{M4} & \textbf{M5} & \textbf{M6} & \textbf{M7} & \textbf{M8} \\
+\midrule
+Requirements Planning & \checkmark & \checkmark & & & & & & \\
+User Design \& Prototyping & & \checkmark & \checkmark & & & & & \\
+Rapid Construction & & & \checkmark & \checkmark & \checkmark & & & \\
+System Testing & & & & \checkmark & \checkmark & \checkmark & & \\
+User Acceptance Testing & & & & & & \checkmark & \checkmark & \\
+Cutover \& Deployment & & & & & & & \checkmark & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conceptual Design and Implementation}
+
+The conceptual design of ARCU-Connect is formulated to directly resolve the fragmented recruitment and organizational management workflows of the Arts and Culture organizations at USTP Oroquieta. At its core, the system is conceptualized as a secure, multi-tiered ecosystem that separates real-time data entry (student application submission via mobile) from administrative processing (AI scoring and membership management via the web admin panel).
+
+By decentralizing the application process to the students' smartphones and centralizing the evaluation and management to an AI-assisted web platform, the system eliminates administrative bottlenecks and ensures consistent, objective evaluation standards across all four clubs.
+
+To execute the system engineering, the development phase adopts the \textbf{Rapid Application Development (RAD)} methodology. This approach is specifically chosen to ensure maximum flexibility and continuous alignment with the ARCU organizations' operational standards. Instead of rigid, sequential phases, RAD allows the researchers to build the system through rapid prototyping cycles. The implementation focuses on creating functional prototypes of core modules — such as the AI scoring engine and the Smart Hub feed — and immediately presenting them to end-users. Regular prototype demonstrations and user testing sessions are conducted with club officers and administrators to gather immediate feedback, allowing the developers to make rapid, necessary adjustments to the UI, the scoring criteria, and the role-based access control protocols before the final system is compiled.
+
+\subsection{Database Design}
+
+The database architecture of ARCU-Connect utilizes \textbf{Cloud Firestore}, a NoSQL document database provided by Firebase. To ensure high data integrity, secure concurrent data transactions, and reliable real-time synchronization, the database schema is systematically organized into five primary collections with comprehensive document relationships.
+
+The data structure is divided into the following core operational collections:
+
+\subsubsection*{1. Users Collection}
+
+This foundational collection manages Role-Based Access Control (RBAC) and stores all user profile data.
+
+\begin{itemize}
+    \item \textbf{Core Fields:} \texttt{uid}, \texttt{fullName}, \texttt{email}, \texttt{studentNumber}, \texttt{gradeSection}, \texttt{age}, \texttt{phone}, \texttt{address}, \texttt{role}, \texttt{profilePicUrl}, \texttt{createdAt}.
+    \item \textbf{Data Structure:} The \texttt{role} field categorizes users as \textit{admin}, \textit{officer}, or \textit{student}. The \texttt{profilePicUrl} field stores the user's profile picture as a Base64-encoded data URI for fast retrieval without external storage dependencies.
+\end{itemize}
+
+\subsubsection*{2. Clubs Collection}
+
+This collection stores all club information and configuration data.
+
+\begin{itemize}
+    \item \textbf{Core Fields:} \texttt{name}, \texttt{description}, \texttt{clubType}, \texttt{memberCount}, \texttt{createdAt}.
+    \item \textbf{Data Structure:} The \texttt{clubType} field categorizes clubs as \textit{fashion}, \textit{dance}, \textit{vocal}, or \textit{music}, enabling the mobile application to apply club-specific icons and color themes.
+\end{itemize}
+
+\subsubsection*{3. Applications Collection}
+
+This collection serves as the core processing hub for all club membership applications and AI scoring data.
+
+\begin{itemize}
+    \item \textbf{Core Fields:} \texttt{userId}, \texttt{clubName}, \texttt{fullName}, \texttt{studentNumber}, \texttt{gradeSection}, \texttt{status}, \texttt{scores}, \texttt{adminFeedback}, \texttt{createdAt}, \texttt{updatedAt}.
+    \item \textbf{Data Structure:} The \texttt{scores} field stores the AI-generated Talent DNA evaluation as a nested document containing the \texttt{totalScore} and a \texttt{breakdown} map with individual dimension scores. The \texttt{status} field tracks the application lifecycle (\textit{pending}, \textit{approved}, \textit{rejected}). The \texttt{adminFeedback} field stores optional written feedback from the reviewing officer.
+\end{itemize}
+
+\subsubsection*{4. Events Collection}
+
+This collection manages all club events and activities.
+
+\begin{itemize}
+    \item \textbf{Core Fields:} \texttt{title}, \texttt{description}, \texttt{clubName}, \texttt{date}, \texttt{time}, \texttt{location}, \texttt{createdAt}.
+\end{itemize}
+
+\subsubsection*{5. Announcements Collection}
+
+This collection manages all club announcements and updates.
+
+\begin{itemize}
+    \item \textbf{Core Fields:} \texttt{title}, \texttt{content}, \texttt{clubName}, \texttt{priority}, \texttt{createdAt}.
+    \item \textbf{Data Structure:} The \texttt{priority} field classifies announcements as \textit{normal} or \textit{high}, enabling the Smart Hub to visually distinguish urgent announcements with an \textit{URGENT} badge.
+\end{itemize}
+
+\subsection{System Design}
+
+The system design phase serves as the foundational architectural blueprint for ARCU-Connect. Before transitioning into the active coding and Cutover phases of the RAD lifecycle, it is critical to establish a clear visual representation of the platform's multi-tiered architecture, user interactions, and data routing processes. This section presents comprehensive structural and behavioral models to map out exactly how the distinct system modules — such as the mobile application, the AI scoring engine, the web admin panel, and the Smart Hub — interact with one another.
+
+\subsubsection*{Use Case Diagram}
+
+The Use Case Diagram graphically depicts the behavioral interactions between the system's defined actors and the platform's functional modules. It clearly delineates the system boundaries and maps out the specific Role-Based Access Control (RBAC) privileges granted to each user group within the ARCU-Connect environment.
+
+The diagram illustrates the following primary actors and their associated use cases:
+
+\begin{itemize}
+    \item \textbf{ARCU Administrator:} This actor interacts with the web admin panel to manage user accounts, configure club settings, manage events and announcements, view all club applications, and access the administrative dashboard with system-wide statistics.
+    \item \textbf{Club Officer:} This actor manages club-specific operations. Their primary use cases include reviewing submitted applications, viewing AI-generated Talent DNA scores, providing written feedback, and making final approval or rejection decisions.
+    \item \textbf{Student:} This actor is restricted to the student-facing mobile application modules. Their use cases include browsing available clubs, submitting membership applications, viewing their personal Talent DNA profile, accessing the Smart Hub announcement feed, and viewing upcoming club events.
+\end{itemize}
+
+\subsubsection*{Context Diagram}
+
+Serving as the highest-level conceptual view of the system (Level 0 Data Flow Diagram), the Context Diagram establishes the exact boundaries of the ARCU-Connect platform. It visually defines how the system interfaces with external entities by treating the entire management platform as a single, centralized process.
+
+\begin{itemize}
+    \item \textbf{Data Inputs:} The diagram illustrates the external entities feeding critical data into the system. This includes Administrators inputting club configurations and announcements, Club Officers submitting evaluation decisions and feedback, and Students submitting membership applications and profile data.
+    \item \textbf{Data Outputs:} The diagram maps the automated data streams returned to the users. This encompasses the AI-generated Talent DNA scores returned to club officers, the approval or rejection notifications returned to students, the personalized Smart Hub feed returned to students, and the administrative dashboard statistics returned to administrators.
+\end{itemize}
+
+\subsubsection*{Data Flow Diagram (DFD)}
+
+The Data Flow Diagram maps the logical movement of information through the system's internal backend processes. It explicitly details how raw data — such as a club application submitted by a student — travels from the mobile frontend, passes through the AI Scoring Engine for Talent DNA evaluation, and is stored in Cloud Firestore where role-based access controls are applied.
+
+Furthermore, it traces the data flow of the announcement and event management pipeline, demonstrating exactly how content created by administrators through the web admin panel is synchronized in real time to the student-facing Smart Hub feed on the mobile application.
+
+\end{document}

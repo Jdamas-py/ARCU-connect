@@ -1,0 +1,122 @@
+@startuml ARCU System Architecture
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontSize 11
+skinparam defaultFontName Arial
+
+' Define colors
+skinparam rectangle {
+    BackgroundColor<<CV>> #00D4FF
+    BorderColor<<CV>> #0099CC
+    BackgroundColor<<Main>> #6C5CE7
+    BorderColor<<Main>> #5849C7
+    BackgroundColor<<Sub>> #DFE6E9
+    BorderColor<<Sub>> #636E72
+    BackgroundColor<<Admin>> #E74C3C
+    BorderColor<<Admin>> #C0392B
+}
+
+' Users and Entry
+actor "👤 User\n📱 Mobile\n🖥️ Desktop" as User
+circle "Start/End" as Start
+actor "Admin" as Admin #E74C3C
+
+' Database
+database "Database\n(MySQL)" as DB
+
+' Mother App
+rectangle "Mother App\n(SocieTree)" as Mother
+
+' Login
+diamond "Login" as Login
+
+' Dashboard
+rectangle "Dashboard" as Dashboard
+
+' Main ARCU Module
+rectangle "ARCU" as ARCU <<Main>>
+
+' Organization Management
+package "Organization Management" {
+    rectangle "Sign In/Out\nAttendance" as SignIn <<Sub>>
+    rectangle "View Events &\nAnnouncements" as Events <<Sub>>
+    rectangle "Profile\nSection" as Profile <<Sub>>
+    rectangle "Club\nApplication" as ClubApp <<Sub>>
+}
+
+' Computer Vision Module (HIGHLIGHTED)
+package "🤖 Computer Vision AI Screening" #00D4FF {
+    rectangle "📷 Photo/Video\nUpload" as Upload <<CV>>
+    rectangle "📏 Height & Weight\nDetection" as Detect <<CV>>
+    rectangle "🔍 Automated\nScreening" as Screen <<CV>>
+    rectangle "✅ Instant\nResults" as Result <<CV>>
+}
+
+' Data Analytics
+package "Data Analytics" {
+    rectangle "Applicant\nStatistics" as Stats <<Sub>>
+    rectangle "Club\nMetrics" as Metrics <<Sub>>
+    rectangle "Attendance\nReports" as Reports <<Sub>>
+    rectangle "Screening\nAnalytics" as Analytics <<Sub>>
+}
+
+' Support
+rectangle "Support/Chat" as Support <<Sub>>
+rectangle "FAQ" as FAQ <<Sub>>
+
+' Admin Functions
+package "Admin Panel" {
+    rectangle "Organization\nManagement" as AdminOrg <<Sub>>
+    rectangle "Manage\nEvents" as AdminEvent <<Sub>>
+    rectangle "Set Club\nRequirements" as AdminClub <<Sub>>
+    rectangle "Review\nApplicants" as AdminReview <<Sub>>
+    rectangle "Analytics\nDashboard" as AdminDash <<Sub>>
+}
+
+' Main Flow
+User --> Start
+Start --> Login
+DB --> Login
+DB --> Mother
+Mother --> Dashboard
+Login --> Dashboard
+Dashboard --> ARCU
+
+' ARCU to Main Modules
+ARCU --> SignIn
+ARCU --> Upload
+ARCU --> Stats
+
+' Organization Management Flow
+SignIn --> Events
+Events --> Profile
+Profile --> ClubApp
+
+' Computer Vision Flow (THICK ARROWS)
+ClubApp ==> Upload : submit
+Upload ==> Detect : analyze
+Detect ==> Screen : evaluate
+Screen ==> Result : output
+Upload --> DB : store
+
+' Analytics Flow
+Stats --> Metrics
+Metrics --> Reports
+Reports --> Analytics
+Analytics --> Support
+Support --> FAQ
+Analytics --> DB
+
+' Admin Flow
+Admin --> AdminOrg
+AdminOrg --> AdminEvent
+AdminEvent --> AdminClub
+AdminClub --> AdminReview
+AdminEvent --> AdminDash
+Admin --> DB
+
+' Database connections
+DB <-- Upload
+DB <-- Analytics
+
+@enduml

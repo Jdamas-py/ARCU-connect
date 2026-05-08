@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARCU Admin – Applications</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .score-slider-wrap { margin-bottom: 20px; }
+    .score-slider-wrap label { display:flex; justify-content:space-between; font-size:14px; font-weight:600; margin-bottom:6px; }
+    .score-slider-wrap input[type=range] { width:100%; accent-color: var(--navy); }
+    .score-val { color: var(--navy); font-size:16px; font-weight:800; }
+    .score-total-box { background:var(--light-bg); border-radius:12px; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; margin:16px 0; }
+    .score-total-box .big { font-size:28px; font-weight:800; }
+    .rec-chip { display:inline-block; padding:6px 16px; border-radius:20px; font-size:13px; font-weight:700; margin-top:8px; }
+    .score-progress { height:10px; border-radius:5px; background:#E2E8F0; overflow:hidden; margin-top:4px; }
+    .score-progress-bar { height:100%; border-radius:5px; transition: width .4s; }
+    .app-row-detail { font-size:13px; color:#718096; margin-bottom:4px; }
+    .video-link { color: var(--navy); text-decoration:underline; font-size:13px; }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <img src="../assets/images/ARCU.png" alt="ARCU" onerror="this.style.display='none'" />
+      <span>ARCU Admin</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="nav-item"><span class="icon">📊</span> Dashboard</a>
+      <a href="applications.html" class="nav-item active"><span class="icon">📋</span> Applications</a>
+      <a href="clubs.html" class="nav-item"><span class="icon">🎭</span> Clubs</a>
+      <a href="users.html" class="nav-item"><span class="icon">👥</span> Users</a>
+      <a href="announcements.html" class="nav-item"><span class="icon">📢</span> Announcements</a>
+      <a href="events.html" class="nav-item"><span class="icon">📅</span> Events</a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn" id="logoutBtn" style="width:100%;color:white;border:1.5px solid rgba(255,255,255,.4);background:transparent;">🚪 Logout</button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar"><h2>Applications</h2></div>
+    <div class="page-content">
+      <div class="filter-bar">
+        <button class="filter-chip active" data-filter="all">All</button>
+        <button class="filter-chip" data-filter="pending">Pending</button>
+        <button class="filter-chip" data-filter="approved">Approved</button>
+        <button class="filter-chip" data-filter="rejected">Rejected</button>
+      </div>
+      <div class="table-card">
+        <div id="appsList"><div class="loading"><div class="spinner"></div>Loading…</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scoring Modal -->
+<div class="modal-overlay" id="scoreModal">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <h3>⭐ Score Application</h3>
+      <button class="modal-close" id="closeScoreModal">✕</button>
+    </div>
+    <!-- Applicant info -->
+    <div id="scoreApplicantInfo" style="background:#F5F7FA;border-radius:12px;padding:16px;margin-bottom:20px;"></div>
+    <!-- Criteria sliders -->
+    <div id="scoreCriteria"></div>
+    <!-- Total score display -->
+    <div class="score-total-box">
+      <div>
+        <div style="font-size:13px;color:#718096;">Total Score</div>
+        <div class="big" id="scoreTotalDisplay" style="color:var(--navy);">0.0 / 100</div>
+      </div>
+      <div id="scoreRecChip"></div>
+    </div>
+    <!-- Admin Feedback -->
+    <div class="form-group" style="margin-top:8px;">
+      <label style="font-size:14px;font-weight:600;display:block;margin-bottom:6px;">Admin Feedback / Advice</label>
+      <textarea id="adminFeedbackInput" rows="3" placeholder="Write a message or advice for the applicant..."
+        style="width:100%;padding:12px;border:1.5px solid #E2E8F0;border-radius:10px;font-size:14px;resize:vertical;"></textarea>
+    </div>
+    <!-- Decision buttons (approve locked if score < 55) -->
+    <div id="decisionSection" style="margin-top:12px;"></div>
+    <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:16px;">
+      <button class="btn btn-outline" id="cancelScoreModal">Cancel</button>
+      <button class="btn btn-primary" id="saveScoreBtn">💾 Save Score & Feedback</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+  import { requireAuth, logout } from "./js/auth.js";
+  import { db } from "./js/firebase-config.js";
+  import { collection, getDocs, doc, updateDoc, increment, serverTimestamp }
+    from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+  import { sendPushToUser } from "./js/onesignal.js";
+
+  let allApps = [];
+  let currentFilter = "all";
+  let scoringApp = null; // current app being scored
+  let currentScores = {};
+
+  // Club-specific scoring criteria (mirrors AIScoringService in Flutter)
+  const CRITERIA = {
+    "Fashion Icon": [
+      { key: "height_posture", label: "Height & Posture", weight: 0.30 },
+      { key: "walk_stability", label: "Walk Stability", weight: 0.25 },
+      { key: "presentation", label: "Overall Presentation", weight: 0.25 },
+      { key: "experience", label: "Experience & Portfolio", weight: 0.20 },
+    ],
+    "LGDC": [
+      { key: "sync_score", label: "Sync & Timing", weight: 0.35 },
+      { key: "technique", label: "Dance Technique", weight: 0.30 },
+      { key: "expression", label: "Expression & Energy", weight: 0.20 },
+      { key: "experience", label: "Experience", weight: 0.15 },
+    ],
+    "G-Cleff": [
+      { key: "vocal_range", label: "Vocal Range", weight: 0.35 },
+      { key: "pitch_accuracy", label: "Pitch Accuracy", weight: 0.30 },
+      { key: "tone_quality", label: "Tone Quality", weight: 0.20 },
+      { key: "experience", label: "Experience", weight: 0.15 },
+    ],
+    "Himig Malaya": [
+      { key: "pitch_accuracy", label: "Pitch Accuracy", weight: 0.30 },
+      { key: "rhythm", label: "Rhythm & Timing", weight: 0.30 },
+      { key: "instrument_skill", label: "Instrument Skill", weight: 0.25 },
+      { key: "experience", label: "Experience", weight: 0.15 },
+    ],
+  };
+
+  function getCriteria(clubName) {
+    return CRITERIA[clubName] || [
+      { key: "skills", label: "Skills & Talent", weight: 0.40 },
+      { key: "presentation", label: "Presentation", weight: 0.30 },
+      { key: "experience", label: "Experience", weight: 0.30 },
+    ];
+  }
+
+  function calcTotal(scores, clubName) {
+    const criteria = getCriteria(clubName);
+    let total = 0;
+    criteria.forEach(c => {
+      total += (scores[c.key] || 0) * c.weight * 4; // 0-25 * weight * 4 = 0-100
+    });
+    return Math.min(total, 100);
+  }
+
+  function getRecommendation(score) {
+    if (score >= 85) return { label: "Highly Recommended", color: "#38A169" };
+    if (score >= 70) return { label: "Recommended", color: "#3182CE" };
+    if (score >= 55) return { label: "Conditionally Recommended", color: "#DD6B20" };
+    if (score >= 40) return { label: "For Consideration", color: "#D69E2E" };
+    return { label: "Not Recommended", color: "#E53E3E" };
+  }
+
+  function showToast(msg, color = "#2D3748") {
+    const t = document.getElementById("toast");
+    t.textContent = msg; t.style.background = color;
+    t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 3000);
+  }
+
+  function renderApps() {
+    const filtered = currentFilter === "all" ? allApps : allApps.filter(a => a.data.status === currentFilter);
+    const list = document.getElementById("appsList");
+    if (filtered.length === 0) {
+      list.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><p>No applications found</p></div>';
+      return;
+    }
+    const rows = filtered.map(({ id, data: a }) => {
+      const hasScore = a.scores && a.scores.totalScore > 0;
+      const scoreHtml = hasScore
+        ? `<div style="margin-top:4px;">
+            <div class="score-progress"><div class="score-progress-bar" style="width:${a.scores.totalScore}%;background:${getRecommendation(a.scores.totalScore).color};"></div></div>
+            <small style="color:${getRecommendation(a.scores.totalScore).color};font-weight:700;">${a.scores.totalScore.toFixed(1)}/100 – ${getRecommendation(a.scores.totalScore).label}</small>
+           </div>` : '';
+      return `<tr>
+        <td>
+          <strong>${a.fullName || "–"}</strong><br>
+          <small style="color:#718096">${a.email || ""}</small>
+          ${scoreHtml}
+        </td>
+        <td>${a.clubName || "–"}</td>
+        <td>${a.studentNumber || "–"}</td>
+        <td><span class="badge badge-${a.status || 'pending'}">${(a.status || 'pending').toUpperCase()}</span></td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-primary" style="padding:6px 12px;font-size:12px;" onclick="openScoring('${id}')">⭐ ${hasScore ? 'Edit Score' : 'Score'}</button>
+          ${a.status === "pending" ? `
+            <button class="btn btn-success" style="padding:6px 12px;font-size:12px;" onclick="updateStatus('${id}','approved','${a.clubName}')">✓ Approve</button>
+            <button class="btn btn-danger"  style="padding:6px 12px;font-size:12px;" onclick="updateStatus('${id}','rejected','${a.clubName}')">✗ Reject</button>
+          ` : ''}
+        </td>
+      </tr>`;
+    }).join("");
+    list.innerHTML = `<table><thead><tr><th>Applicant</th><th>Club</th><th>Student #</th><th>Status</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+
+  window.updateStatus = async (appId, status, clubName) => {
+    try {
+      await updateDoc(doc(db, "applications", appId), { status });
+      if (status === "approved") {
+        const clubs = await getDocs(collection(db, "clubs"));
+        const clubDoc = clubs.docs.find(d => d.data().name === clubName);
+        if (clubDoc) await updateDoc(doc(db, "clubs", clubDoc.id), { memberCount: increment(1) });
+      }
+      // Send push notification to the student
+      const app = allApps.find(a => a.id === appId);
+      if (app) {
+        const studentId = app.data.userId || app.data.studentId;
+        const name = app.data.fullName || "Student";
+        if (studentId) {
+          if (status === "approved") {
+            await sendPushToUser(studentId,
+              "Application Accepted! 🎉",
+              `Congratulations ${name}! Your application to ${clubName} has been accepted.`
+            );
+          } else if (status === "rejected") {
+            await sendPushToUser(studentId,
+              "Application Update",
+              `Your application to ${clubName} was not accepted this time. Keep trying!`
+            );
+          }
+        }
+        app.data.status = status;
+      }
+      renderApps();
+      showToast(`Application ${status}`, status === "approved" ? "#38A169" : "#E53E3E");
+    } catch (e) { showToast("Error: " + e.message, "#E53E3E"); }
+  };
+
+  window.openScoring = (appId) => {
+    scoringApp = allApps.find(a => a.id === appId);
+    if (!scoringApp) return;
+    const a = scoringApp.data;
+    const criteria = getCriteria(a.clubName);
+
+    // Load existing scores
+    currentScores = {};
+    criteria.forEach(c => {
+      currentScores[c.key] = a.scores?.[c.key] || 0;
+    });
+    // Load existing feedback
+    document.getElementById("adminFeedbackInput").value = a.adminFeedback || '';
+    // Applicant info
+    document.getElementById("scoreApplicantInfo").innerHTML = `
+      <strong style="font-size:16px;">${a.fullName || "–"}</strong><br>
+      <div class="app-row-detail">Club: ${a.clubName || "–"} &nbsp;|&nbsp; Student #: ${a.studentNumber || "–"}</div>
+      <div class="app-row-detail">Email: ${a.email || "–"} &nbsp;|&nbsp; Phone: ${a.phone || "–"}</div>
+      ${a.skills ? `<div class="app-row-detail" style="margin-top:6px;"><strong>Skills:</strong> ${a.skills}</div>` : ''}
+      ${a.videoUrl ? `<div style="margin-top:8px;"><a href="${a.videoUrl}" target="_blank" class="video-link">▶ Watch Audition Video</a></div>` : ''}
+    `;
+
+    // Build sliders
+    const criteriaHtml = criteria.map(c => `
+      <div class="score-slider-wrap">
+        <label>
+          <span>${c.label} <small style="color:#718096;font-weight:400;">(${(c.weight*100).toFixed(0)}%)</small></span>
+          <span class="score-val" id="val_${c.key}">${currentScores[c.key]}/25</span>
+        </label>
+        <input type="range" min="0" max="25" step="1" value="${currentScores[c.key]}"
+          oninput="updateScore('${c.key}', this.value, '${a.clubName}')" />
+      </div>
+    `).join("");
+    document.getElementById("scoreCriteria").innerHTML = criteriaHtml;
+
+    updateTotalDisplay(a.clubName);
+    document.getElementById("scoreModal").classList.add("open");
+  };
+
+  window.updateScore = (key, val, clubName) => {
+    currentScores[key] = parseFloat(val);
+    document.getElementById("val_" + key).textContent = val + "/25";
+    updateTotalDisplay(clubName);
+  };
+
+  function updateTotalDisplay(clubName) {
+    const total = calcTotal(currentScores, clubName);
+    const rec = getRecommendation(total);
+    document.getElementById("scoreTotalDisplay").textContent = total.toFixed(1) + " / 100";
+    document.getElementById("scoreTotalDisplay").style.color = rec.color;
+    document.getElementById("scoreRecChip").innerHTML =
+      `<span class="rec-chip" style="background:${rec.color}20;color:${rec.color};border:1.5px solid ${rec.color}40;">${rec.label}</span>`;
+    // Update decision buttons
+    const canApprove = total >= 55;
+    const status = scoringApp?.data?.status || 'pending';
+    document.getElementById("decisionSection").innerHTML = `
+      ${!canApprove && total > 0 ? `<div style="background:#FFF5F5;border:1px solid #FEB2B2;border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:13px;color:#C53030;">
+        🔒 Approve is locked. Score must be at least 55 (Conditionally Recommended) to approve.
+      </div>` : ''}
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-success" style="flex:1;justify-content:center;" ${!canApprove || status === 'approved' ? 'disabled style="flex:1;justify-content:center;opacity:.4;cursor:not-allowed;"' : ''}
+          onclick="decideFromModal('approved')">✓ Approve</button>
+        <button class="btn btn-danger" style="flex:1;justify-content:center;" ${status === 'rejected' ? 'disabled style="flex:1;justify-content:center;opacity:.4;cursor:not-allowed;"' : ''}
+          onclick="decideFromModal('rejected')">✗ Reject</button>
+      </div>
+      ${status !== 'pending' ? `<p style="margin-top:6px;font-size:13px;font-weight:600;color:${status==='approved'?'#38A169':'#E53E3E'};">Current status: ${status.toUpperCase()}</p>` : ''}
+    `;
+  }
+
+  document.getElementById("saveScoreBtn").addEventListener("click", async () => {
+    if (!scoringApp) return;
+    const clubName = scoringApp.data.clubName;
+    const total = calcTotal(currentScores, clubName);
+    const rec = getRecommendation(total);
+    const feedback = document.getElementById("adminFeedbackInput").value.trim();
+    try {
+      await updateDoc(doc(db, "applications", scoringApp.id), {
+        scores: { ...currentScores, totalScore: total },
+        aiAnalysis: { recommendation: rec.label },
+        adminFeedback: feedback,
+      });
+      // Update local data
+      scoringApp.data.scores = { ...currentScores, totalScore: total };
+      scoringApp.data.aiAnalysis = { recommendation: rec.label };
+      scoringApp.data.adminFeedback = feedback;
+      renderApps();
+      document.getElementById("scoreModal").classList.remove("open");
+      showToast("Score & feedback saved!", "#38A169");
+    } catch (e) { showToast("Error: " + e.message, "#E53E3E"); }
+  });
+
+  window.decideFromModal = async (status) => {
+    if (!scoringApp) return;
+    try {
+      await updateDoc(doc(db, "applications", scoringApp.id), { status });
+      if (status === "approved") {
+        const clubs = await getDocs(collection(db, "clubs"));
+        const clubDoc = clubs.docs.find(d => d.data().name === scoringApp.data.clubName);
+        if (clubDoc) await updateDoc(doc(db, "clubs", clubDoc.id), { memberCount: increment(1) });
+      }
+      // Send push notification
+      const studentId = scoringApp.data.userId || scoringApp.data.studentId;
+      const name = scoringApp.data.fullName || "Student";
+      const clubName = scoringApp.data.clubName || "the club";
+      if (studentId) {
+        if (status === "approved") {
+          await sendPushToUser(studentId,
+            "Application Accepted! 🎉",
+            `Congratulations ${name}! Your application to ${clubName} has been accepted.`
+          );
+        } else {
+          await sendPushToUser(studentId,
+            "Application Update",
+            `Your application to ${clubName} was not accepted this time. Keep trying!`
+          );
+        }
+      }
+      scoringApp.data.status = status;
+      updateTotalDisplay(scoringApp.data.clubName);
+      renderApps();
+      showToast(`Application ${status}`, status === "approved" ? "#38A169" : "#E53E3E");
+    } catch (e) { showToast("Error: " + e.message, "#E53E3E"); }
+  };
+
+  document.getElementById("closeScoreModal").addEventListener("click", () => document.getElementById("scoreModal").classList.remove("open"));
+  document.getElementById("cancelScoreModal").addEventListener("click", () => document.getElementById("scoreModal").classList.remove("open"));
+
+  requireAuth(async () => {
+    const snap = await getDocs(collection(db, "applications"));
+    allApps = snap.docs.map(d => ({ id: d.id, data: d.data() }));
+    renderApps();
+  });
+
+  document.querySelectorAll(".filter-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".filter-chip").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentFilter = btn.dataset.filter;
+      renderApps();
+    });
+  });
+
+  document.getElementById("logoutBtn").addEventListener("click", logout);
+</script>
+</body>
+</html>

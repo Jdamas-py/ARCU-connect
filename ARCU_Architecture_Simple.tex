@@ -1,0 +1,142 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, shapes.symbols}
+
+\begin{document}
+
+\tikzstyle{database} = [cylinder, shape border rotate=90, draw, minimum height=1.2cm, minimum width=1.2cm, fill=gray!30, font=\small]
+\tikzstyle{process} = [rectangle, rounded corners, minimum width=2.5cm, minimum height=0.8cm, text centered, draw=black, fill=blue!20, font=\small]
+\tikzstyle{decision} = [diamond, minimum width=1.8cm, minimum height=1.2cm, text centered, draw=black, fill=yellow!30, font=\small]
+\tikzstyle{module} = [rectangle, rounded corners, minimum width=2.2cm, minimum height=0.7cm, text centered, draw=black, fill=green!20, font=\small]
+\tikzstyle{submodule} = [rectangle, rounded corners, minimum width=2cm, minimum height=0.6cm, text centered, draw=black, fill=orange!15, font=\footnotesize]
+\tikzstyle{cvmodule} = [rectangle, rounded corners, minimum width=2cm, minimum height=0.6cm, text centered, draw=black, fill=cyan!30, font=\footnotesize]
+\tikzstyle{user} = [ellipse, minimum width=2cm, minimum height=1cm, text centered, draw=black, fill=purple!20, font=\small]
+\tikzstyle{device} = [rectangle, rounded corners, minimum width=1cm, minimum height=1.2cm, text centered, draw=black, fill=gray!40, font=\tiny]
+\tikzstyle{arrow} = [thick,->,>=stealth]
+
+\begin{tikzpicture}[node distance=1.5cm, scale=0.9, every node/.style={transform shape}]
+
+% Users and Devices
+\node (mobile) [device] {📱\\Mobile};
+\node (desktop) [device, below=0.3cm of mobile] {🖥️\\Desktop};
+\node (person) [device, below=0.3cm of desktop] {👤\\User};
+
+\node (startend) [user, right=1.5cm of desktop] {Start/End};
+
+% Database
+\node (database) [database, above right=1.5cm and 5cm of startend] {Database\\(MySQL)};
+
+% Mother App
+\node (motherapp) [process, right=1.5cm of database, fill=pink!20] {Mother App\\(SocieTree)};
+
+% Login Decision
+\node (login) [decision, below=1.5cm of database] {Login};
+
+% Dashboard
+\node (dashboard) [process, right=1.8cm of login] {Dashboard};
+
+% Main ARCU Module
+\node (arcu) [process, right=2.5cm of dashboard, minimum width=3cm, fill=blue!30] {\textbf{ARCU}};
+
+% Organization Management Branch
+\node (orgmgmt) [module, below right=1.2cm and -0.5cm of arcu] {Organization\\Management};
+\node (signin) [submodule, below=0.4cm of orgmgmt] {Sign In/Out\\Attendance};
+\node (viewevents) [submodule, below=0.3cm of signin] {View Events \&\\Announcements};
+\node (profile) [submodule, below=0.3cm of viewevents] {Profile\\Section};
+\node (clubmember) [submodule, below=0.3cm of profile] {Club\\Application};
+
+% Computer Vision Branch (HIGHLIGHTED)
+\node (cvmodule) [module, right=2.5cm of arcu, fill=cyan!40] {\textbf{Computer Vision}\\AI Screening};
+\node (photoupload) [cvmodule, below=0.4cm of cvmodule] {📷 Photo/Video\\Upload};
+\node (heightdetect) [cvmodule, below=0.3cm of photoupload] {📏 Height \&\\Weight Detection};
+\node (autoscreen) [cvmodule, below=0.3cm of heightdetect] {🤖 Automated\\Screening};
+\node (instantresult) [cvmodule, below=0.3cm of autoscreen] {✅ Instant\\Results};
+
+% Data Analytics Branch
+\node (analytics) [module, right=2.5cm of cvmodule] {Data\\Analytics};
+\node (applicantstats) [submodule, below=0.4cm of analytics] {Applicant\\Statistics};
+\node (clubmetrics) [submodule, below=0.3cm of applicantstats] {Club\\Metrics};
+\node (attendance) [submodule, below=0.3cm of clubmetrics] {Attendance\\Reports};
+\node (screening) [submodule, below=0.3cm of attendance] {Screening\\Analytics};
+
+% Support
+\node (support) [submodule, below=0.3cm of screening] {Support/\\Chat};
+\node (faq) [submodule, below=0.3cm of support] {FAQ};
+
+% Admin Section
+\node (admin) [user, below=5cm of startend] {\textbf{Admin}};
+\node (adminorg) [submodule, right=1.2cm of admin] {Organization\\Management};
+\node (adminattend) [submodule, below=0.3cm of adminorg] {Attendance\\Session};
+\node (adminannounce) [submodule, below=0.3cm of adminattend] {Manage\\Announcements};
+
+\node (adminevent) [submodule, right=0.8cm of adminorg] {Manage\\Events};
+\node (adminclub) [submodule, below=0.3cm of adminevent] {Set Club\\Requirements};
+\node (adminreview) [submodule, below=0.3cm of adminclub] {Review\\Applicants};
+
+\node (adminanalytics) [submodule, right=0.8cm of adminevent] {Analytics\\Dashboard};
+
+% Arrows - Main User Flow
+\draw [arrow] (startend) -- (login);
+\draw [arrow] (login) -- (dashboard);
+\draw [arrow] (dashboard) -- (arcu);
+\draw [arrow] (database) -- (login);
+\draw [arrow] (motherapp) -- (dashboard);
+\draw [arrow] (database) -- (motherapp);
+\draw [arrow] (motherapp) to[out=0,in=90] (arcu);
+
+% Arrows - ARCU to main modules
+\draw [arrow] (arcu) -- (orgmgmt);
+\draw [arrow] (arcu) -- (cvmodule);
+\draw [arrow] (arcu) -- (analytics);
+
+% Arrows - Organization Management
+\draw [arrow] (orgmgmt) -- (signin);
+\draw [arrow] (signin) -- (viewevents);
+\draw [arrow] (viewevents) -- (profile);
+\draw [arrow] (profile) -- (clubmember);
+
+% Arrows - Computer Vision (MAIN FEATURE)
+\draw [arrow, very thick, red] (cvmodule) -- (photoupload);
+\draw [arrow, very thick, red] (photoupload) -- (heightdetect);
+\draw [arrow, very thick, red] (heightdetect) -- (autoscreen);
+\draw [arrow, very thick, red] (autoscreen) -- (instantresult);
+
+% Arrows - Analytics
+\draw [arrow] (analytics) -- (applicantstats);
+\draw [arrow] (applicantstats) -- (clubmetrics);
+\draw [arrow] (clubmetrics) -- (attendance);
+\draw [arrow] (attendance) -- (screening);
+\draw [arrow] (screening) -- (support);
+\draw [arrow] (support) -- (faq);
+
+% Arrows - Admin connections
+\draw [arrow] (admin) -- (adminorg);
+\draw [arrow] (adminorg) -- (adminattend);
+\draw [arrow] (adminattend) -- (adminannounce);
+\draw [arrow] (adminorg) -- (adminevent);
+\draw [arrow] (adminevent) -- (adminclub);
+\draw [arrow] (adminclub) -- (adminreview);
+\draw [arrow] (adminevent) -- (adminanalytics);
+
+% Connection from Admin to Database
+\draw [arrow] (admin) to[out=90,in=180] (database);
+
+% Connection from CV module to database (HIGHLIGHTED)
+\draw [arrow, very thick, red] (cvmodule) to[out=90,in=0] (database);
+
+% Connection from analytics to database
+\draw [arrow] (analytics) to[out=100,in=10] (database);
+
+% Connection from club application to CV module
+\draw [arrow, dashed, thick, blue] (clubmember) to[out=0,in=180] (photoupload);
+
+% Dashed box around ARCU system
+\node[draw=blue, very thick, dashed, fit=(arcu)(orgmgmt)(signin)(viewevents)(profile)(clubmember)(cvmodule)(photoupload)(heightdetect)(autoscreen)(instantresult)(analytics)(applicantstats)(clubmetrics)(attendance)(screening)(support)(faq), inner sep=0.4cm, label={[font=\Large\bfseries]above:ARCU SYSTEM}] {};
+
+% Legend
+\node[draw, fill=cyan!40, minimum width=1cm, minimum height=0.5cm] at (-2, -8) {};
+\node[right] at (-1, -8) {\small \textbf{ML/AI Feature}};
+
+\end{tikzpicture}
+
+\end{document}

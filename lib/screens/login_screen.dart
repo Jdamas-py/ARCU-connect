@@ -440,7 +440,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: ElevatedButton(
                           onPressed: _loading ? null : () => _handleAuth(true),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF8BC34A),
+                            backgroundColor: const Color(0xFF8B1A1A),
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                             textStyle: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0.5),
@@ -485,6 +485,23 @@ class _LoginScreenState extends State<LoginScreen> {
                             'FORGOT PASSWORD?',
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(color: const Color(0xFF6A6FCF), fontWeight: FontWeight.w600),
                           ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      // DEMO MODE BUTTON - Remove this in production!
+                      OutlinedButton.icon(
+                        onPressed: _loading ? null : () {
+                          // Bypass login and go directly to SocieTree dashboard
+                          Navigator.of(context).pushReplacement(
+                            MaterialPageRoute(builder: (_) => const SocieTreeDashboard()),
+                          );
+                        },
+                        icon: const Icon(Icons.developer_mode),
+                        label: const Text('DEMO MODE (No Login)'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.orange,
+                          side: const BorderSide(color: Colors.orange),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                         ),
                       ),
                     ],

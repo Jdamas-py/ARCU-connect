@@ -1,0 +1,496 @@
+% ============================================
+% ARCU-Connect Case Study - LaTeX Sections
+% Copy these sections into your main LaTeX document
+% ============================================
+
+% ============================================
+% SECTION 5.2: SYSTEM DIAGRAMS
+% ============================================
+
+\subsection{System Diagrams}
+
+\subsubsection{Use Case Diagram}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/usecase_diagram.png}
+    \caption{Use Case Diagram showing interactions between Students, Admins, and the ARCU-Connect System}
+    \label{fig:usecase}
+\end{figure}
+
+\textbf{Actors and Use Cases:}
+
+\begin{itemize}
+    \item \textbf{Student Actor:}
+    \begin{itemize}
+        \item View Events - Browse upcoming cultural events and activities
+        \item View Clubs - Discover available clubs and their information
+        \item Submit Application - Apply for club membership
+        \item View Announcements - Read organization announcements
+        \item Submit Feedback - Provide feedback on events and services
+        \item View Messages - Access personal notifications and messages
+    \end{itemize}
+    \item \textbf{Admin Actor:}
+    \begin{itemize}
+        \item Manage Events - Create, update, and delete events
+        \item Manage Clubs - Administer club information and settings
+        \item Post Announcements - Broadcast announcements to users
+        \item Review Applications - Process membership applications
+        \item View Feedback - Monitor user feedback submissions
+        \item Send Messages - Communicate with students
+    \end{itemize}
+    \item \textbf{System Actor:}
+    \begin{itemize}
+        \item Process Data - Handle CRUD operations
+        \item Send Notifications - Deliver real-time updates
+        \item Validate Input - Ensure data integrity
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Context Diagram}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/context_diagram.png}
+    \caption{Context Diagram showing ARCU-Connect system boundaries and external entities}
+    \label{fig:context}
+\end{figure}
+
+\textbf{External Entities:}
+\begin{itemize}
+    \item \textbf{Student} - Primary system user who interacts with events, clubs, and applications
+    \item \textbf{Administrator} - System manager responsible for content and user management
+    \item \textbf{Database Server} - MySQL server storing all system data (103.125.219.236)
+    \item \textbf{Email Service} - External service for notification delivery (future implementation)
+\end{itemize}
+
+\subsubsection{Data Flow Diagram (Level 0 - Context)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/dfd_level0.png}
+    \caption{DFD Level 0 - Context Diagram showing data flows between external entities and the system}
+    \label{fig:dfd0}
+\end{figure}
+
+\textbf{Data Flows:}
+\begin{itemize}
+    \item Student $\rightarrow$ System: Application data, feedback, search queries
+    \item System $\rightarrow$ Student: Event information, club details, announcements, notifications
+    \item Admin $\rightarrow$ System: Event data, announcements, application decisions
+    \item System $\rightarrow$ Admin: Reports, application requests, feedback summaries
+    \item System $\leftrightarrow$ Database: CRUD operations for all data entities
+\end{itemize}
+
+\subsubsection{Data Flow Diagram (Level 1)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/dfd_level1.png}
+    \caption{DFD Level 1 showing major processes and data stores}
+    \label{fig:dfd1}
+\end{figure}
+
+\textbf{Processes:}
+\begin{enumerate}
+    \item \textbf{P1: Event Management} - Handles event creation, retrieval, update, and deletion
+    \item \textbf{P2: Club Management} - Manages club information and member counts
+    \item \textbf{P3: Application Processing} - Processes membership applications
+    \item \textbf{P4: Announcement Distribution} - Broadcasts announcements to users
+    \item \textbf{P5: Feedback Collection} - Collects and stores user feedback
+    \item \textbf{P6: Message/Notification System} - Manages user notifications
+\end{enumerate}
+
+\textbf{Data Stores:}
+\begin{itemize}
+    \item D1: arts\_events - Stores event information
+    \item D2: arts\_clubs - Stores club data
+    \item D3: arts\_announcements - Stores announcements
+    \item D4: arts\_club\_applications - Stores membership applications
+    \item D5: arts\_feedback - Stores user feedback
+    \item D6: arts\_messages - Stores user messages/notifications
+\end{itemize}
+
+\subsubsection{Sequence Diagram}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/sequence_diagram.png}
+    \caption{Sequence Diagram for Club Application Submission Process}
+    \label{fig:sequence}
+\end{figure}
+
+\textbf{Sequence Flow - Club Application Process:}
+\begin{enumerate}
+    \item Student opens the ARCU-Connect mobile application
+    \item Student navigates to Club Discovery page
+    \item System requests club list from API (GET /arcu\_get\_clubs.php)
+    \item API queries arts\_clubs table from MySQL database
+    \item Database returns club data to API
+    \item API returns JSON response to mobile app
+    \item Student selects a club and clicks "Join Club"
+    \item System displays application form
+    \item Student fills form (name, email, phone, reason)
+    \item Student submits application
+    \item System sends POST request to /arcu\_submit\_application.php
+    \item API validates input data
+    \item API inserts record into arts\_club\_applications table
+    \item Database confirms insertion
+    \item API returns success response with application ID
+    \item System displays confirmation message to student
+\end{enumerate}
+
+\subsubsection{Class Diagram}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/class_diagram.png}
+    \caption{Class Diagram showing system entities, attributes, and relationships}
+    \label{fig:class}
+\end{figure}
+
+\textbf{Classes and Attributes:}
+
+\begin{verbatim}
++------------------+     +------------------+     +----------------------+
+|      Event       |     |       Club       |     |    Announcement      |
++------------------+     +------------------+     +----------------------+
+| - id: int        |     | - id: int        |     | - id: int            |
+| - title: string  |     | - name: string   |     | - title: string      |
+| - description:   |     | - description:   |     | - body: text         |
+|   text           |     |   text           |     | - club: string       |
+| - date: date     |     | - members_count: |     | - created_at:        |
+| - time: time     |     |   int            |     |   timestamp          |
+| - location:      |     | - logo_url:      |     | - status: string     |
+|   string         |     |   string         |     +----------------------+
+| - image_url:     |     | - created_at:    |     | + getAnnouncements() |
+|   string         |     |   timestamp      |     | + create()           |
+| - status: string |     | - status: string |     | + update()           |
+| - created_at:    |     +------------------+     | + delete()           |
+|   timestamp      |     | + getClubs()     |     +----------------------+
++------------------+     | + getById()      |
+| + getEvents()    |     | + updateCount()  |
+| + getById()      |     +------------------+
+| + create()       |              |
+| + update()       |              | 1..*
+| + delete()       |              |
++------------------+              v
+                        +------------------+
+                        |  ClubApplication |
+                        +------------------+
+                        | - id: int        |
+                        | - user_id: string|
+                        | - club_id: int   |
+                        | - full_name:     |
+                        |   string         |
+                        | - email: string  |
+                        | - phone: string  |
+                        | - reason: text   |
+                        | - status: string |
+                        | - created_at:    |
+                        |   timestamp      |
+                        +------------------+
+                        | + submit()       |
+                        | + getByUser()    |
+                        | + approve()      |
+                        | + reject()       |
+                        +------------------+
+\end{verbatim}
+
+\subsubsection{Object Diagram}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/object_diagram.png}
+    \caption{Object Diagram showing instance relationships at runtime}
+    \label{fig:object}
+\end{figure}
+
+\textbf{Sample Object Instances:}
+
+\begin{verbatim}
+event1: Event                    club1: Club
+------------------               ------------------
+id = 1                           id = 1
+title = "Music Night"            name = "G-CLEF"
+description = "An evening        description = "A music club..."
+  of live music..."              members_count = 25
+date = "2025-12-20"              status = "active"
+time = "18:00:00"
+location = "Main Auditorium"
+status = "upcoming"
+
+announcement1: Announcement      application1: ClubApplication
+------------------------         ---------------------------
+id = 1                           id = 1
+title = "G-CLEF Recruitment"     user_id = "2023304832"
+body = "We are now               club_id = 1
+  accepting new members..."      full_name = "Junjhey Damas"
+club = "G-CLEF"                  email = "junjhey@gmail.com"
+status = "active"                status = "pending"
+\end{verbatim}
+
+\subsubsection{System Flowchart}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{images/system_flowchart.png}
+    \caption{System Flowchart for Event Viewing Process}
+    \label{fig:flowchart}
+\end{figure}
+
+\textbf{Flowchart Description - Event Viewing Process:}
+\begin{enumerate}
+    \item \textbf{Start} - User opens ARCU-Connect app
+    \item \textbf{Decision: Internet Connected?}
+    \begin{itemize}
+        \item No $\rightarrow$ Display "No Connection" error $\rightarrow$ End
+        \item Yes $\rightarrow$ Continue
+    \end{itemize}
+    \item \textbf{Process: Send API Request} - GET /arcu\_get\_events.php
+    \item \textbf{Decision: API Response Success?}
+    \begin{itemize}
+        \item No $\rightarrow$ Display error message with Retry button $\rightarrow$ Go to Step 3
+        \item Yes $\rightarrow$ Continue
+    \end{itemize}
+    \item \textbf{Process: Parse JSON Data} - Convert response to event objects
+    \item \textbf{Decision: Events Available?}
+    \begin{itemize}
+        \item No $\rightarrow$ Display "No upcoming events" message
+        \item Yes $\rightarrow$ Continue
+    \end{itemize}
+    \item \textbf{Process: Display Events} - Render event cards in ListView
+    \item \textbf{Decision: User Selects Event?}
+    \begin{itemize}
+        \item No $\rightarrow$ Wait for user interaction
+        \item Yes $\rightarrow$ Navigate to Event Details page
+    \end{itemize}
+    \item \textbf{End}
+\end{enumerate}
+
+
+
+% ============================================
+% SECTION 5.5: SCREENSHOTS OF THE SYSTEM
+% ============================================
+
+\subsection{Screenshots of the System}
+
+\subsubsection{Homepage}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{images/screenshot_homepage.png}
+    \caption{ARCU-Connect Homepage displaying Events section with navigation tabs for Events, Clubs, and Other categories}
+    \label{fig:ss_homepage}
+\end{figure}
+
+The homepage serves as the main dashboard for students, featuring:
+\begin{itemize}
+    \item Welcome banner with Arts \& Culture branding
+    \item Section tabs (Events, Clubs, Other) for easy navigation
+    \item Quick statistics showing upcoming events and announcements count
+    \item Event cards displaying title, date, location, and description
+    \item Announcement cards with club tags and content preview
+    \item Bottom navigation bar for Home, Explore, and Profile access
+\end{itemize}
+
+\subsubsection{Events Page}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{images/screenshot_events.png}
+    \caption{Upcoming Events page showing real-time data fetched from the MySQL database}
+    \label{fig:ss_events}
+\end{figure}
+
+The Events page displays:
+\begin{itemize}
+    \item List of upcoming events from arts\_events table
+    \item Event details including title, date, time, and location
+    \item Event description with expandable content
+    \item Status indicators (upcoming, ongoing, completed)
+    \item Pull-to-refresh functionality for real-time updates
+\end{itemize}
+
+\subsubsection{Clubs Page}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{images/screenshot_clubs.png}
+    \caption{Clubs Discovery page showing available clubs with member counts and descriptions}
+    \label{fig:ss_clubs}
+\end{figure}
+
+The Clubs page features:
+\begin{itemize}
+    \item Grid/List view of available clubs (G-CLEF, Fashion Icon, LGDC, Himig Malaya)
+    \item Club cards with name, description, and member count
+    \item "Join Club" button for membership application
+    \item Club details navigation for more information
+    \item Search functionality for finding specific clubs
+\end{itemize}
+
+\subsubsection{Application Form}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{images/screenshot_application.png}
+    \caption{Club Application Form with input validation and submission functionality}
+    \label{fig:ss_application}
+\end{figure}
+
+The Application Form includes:
+\begin{itemize}
+    \item Full name input field (required)
+    \item Email address field with validation (required)
+    \item Phone number field (optional)
+    \item Reason for joining textarea (optional)
+    \item Form validation with error messages
+    \item Submit button with loading indicator
+    \item Success/Error feedback after submission
+\end{itemize}
+
+\subsubsection{Announcements Page}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{images/screenshot_announcements.png}
+    \caption{Announcements page displaying organization-wide and club-specific announcements}
+    \label{fig:ss_announcements}
+\end{figure}
+
+The Announcements page shows:
+\begin{itemize}
+    \item List of active announcements from arts\_announcements table
+    \item Club tags indicating announcement source
+    \item Announcement title and body content
+    \item Timestamp showing when announcement was posted
+    \item Filter options by club (future enhancement)
+\end{itemize}
+
+\subsubsection{Database Connection Test}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/screenshot_database.png}
+    \caption{Successful API response showing JSON data retrieved from MySQL database}
+    \label{fig:ss_database}
+\end{figure}
+
+Database connectivity verification:
+\begin{itemize}
+    \item API endpoint: \texttt{http://103.125.219.236/centralized\_societree/backend/arcu\_get\_announcements.php}
+    \item Response format: JSON with success status and data array
+    \item Data retrieved from arts\_announcements table
+    \item Confirms successful connection to shared societree database
+    \item Validates CORS headers for cross-origin requests
+\end{itemize}
+
+% ============================================
+% SECTION 6: CALENDAR OF ACTIVITIES
+% ============================================
+
+\section{Calendar of Activities}
+
+\subsection{GANTT Chart}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[x=0.8cm, y=0.6cm]
+        % Draw grid
+        \draw[gray!30] (0,0) grid (12,-12);
+        
+        % Week labels
+        \foreach \x in {1,...,12} {
+            \node at (\x-0.5, 0.5) {\tiny W\x};
+        }
+        
+        % Activity labels
+        \node[left] at (0, -0.5) {\tiny Requirement Analysis};
+        \node[left] at (0, -1.5) {\tiny System Design};
+        \node[left] at (0, -2.5) {\tiny Database Design};
+        \node[left] at (0, -3.5) {\tiny UI Development};
+        \node[left] at (0, -4.5) {\tiny Backend API Dev};
+        \node[left] at (0, -5.5) {\tiny Database Integration};
+        \node[left] at (0, -6.5) {\tiny Testing \& Debugging};
+        \node[left] at (0, -7.5) {\tiny UI Optimization};
+        \node[left] at (0, -8.5) {\tiny APK Build Prep};
+        \node[left] at (0, -9.5) {\tiny Documentation};
+        \node[left] at (0, -10.5) {\tiny Final Testing};
+        \node[left] at (0, -11.5) {\tiny Deployment Prep};
+        
+        % Gantt bars (filled rectangles)
+        \fill[blue!60] (0,-0.2) rectangle (2,-0.8);      % Req Analysis W1-2
+        \fill[green!60] (1,-1.2) rectangle (3,-1.8);     % System Design W2-3
+        \fill[orange!60] (2,-2.2) rectangle (4,-2.8);    % DB Design W3-4
+        \fill[purple!60] (2,-3.2) rectangle (5,-3.8);    % UI Dev W3-5
+        \fill[red!60] (3,-4.2) rectangle (6,-4.8);       % Backend W4-6
+        \fill[cyan!60] (4,-5.2) rectangle (6,-5.8);      % DB Integration W5-6
+        \fill[yellow!60] (5,-6.2) rectangle (8,-6.8);    % Testing W6-8
+        \fill[pink!60] (6,-7.2) rectangle (8,-7.8);      % UI Opt W7-8
+        \fill[lime!60] (7,-8.2) rectangle (9,-8.8);      % APK W8-9
+        \fill[brown!60] (8,-9.2) rectangle (11,-9.8);    % Docs W9-11
+        \fill[gray!60] (9,-10.2) rectangle (11,-10.8);   % Final Test W10-11
+        \fill[teal!60] (10,-11.2) rectangle (12,-11.8);  % Deploy W11-12
+    \end{tikzpicture}
+    \caption{Project GANTT Chart showing development timeline over 12 weeks}
+    \label{fig:gantt}
+\end{figure}
+
+\subsection{Activity Breakdown}
+
+\begin{table}[H]
+    \centering
+    \caption{Detailed Activity Timeline with Status}
+    \label{tab:activities}
+    \begin{tabular}{|p{4cm}|c|c|c|p{2.5cm}|}
+        \hline
+        \textbf{Activity} & \textbf{Start} & \textbf{End} & \textbf{Duration} & \textbf{Status} \\
+        \hline
+        Requirement Analysis \& Stakeholder Interviews & Week 1 & Week 2 & 2 weeks & Completed \\
+        \hline
+        System Architecture Design & Week 2 & Week 3 & 2 weeks & Completed \\
+        \hline
+        Database Schema Design & Week 3 & Week 4 & 2 weeks & Completed \\
+        \hline
+        UI Development (Flutter) & Week 3 & Week 5 & 3 weeks & Completed \\
+        \hline
+        Backend API Development (PHP) & Week 4 & Week 6 & 3 weeks & Completed \\
+        \hline
+        Database Integration & Week 5 & Week 6 & 2 weeks & Completed \\
+        \hline
+        Testing \& Debugging & Week 6 & Week 8 & 3 weeks & Completed \\
+        \hline
+        UI Performance Optimization & Week 7 & Week 8 & 2 weeks & Completed \\
+        \hline
+        APK Build Preparation & Week 8 & Week 9 & 2 weeks & Completed \\
+        \hline
+        Documentation & Week 9 & Week 11 & 3 weeks & In Progress \\
+        \hline
+        Final System Testing & Week 10 & Week 11 & 2 weeks & In Progress \\
+        \hline
+        Deployment Preparation & Week 11 & Week 12 & 2 weeks & Pending \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Sprint Summary}
+
+\begin{table}[H]
+    \centering
+    \caption{Agile Sprint Summary}
+    \label{tab:sprints}
+    \begin{tabular}{|c|p{3cm}|p{6cm}|c|}
+        \hline
+        \textbf{Sprint} & \textbf{Focus Area} & \textbf{Deliverables} & \textbf{Status} \\
+        \hline
+        1 & Foundation \& UI & Flutter project setup, Homepage, Club discovery, Application form, Theme management & Completed \\
+        \hline
+        2 & Backend \& Database & MySQL schema, PHP API endpoints, Database connectivity, API service integration & Completed \\
+        \hline
+        3 & Optimization \& Testing & Mobile UI fixes, CORS resolution, Error handling, APK build, Documentation & Completed \\
+        \hline
+    \end{tabular}
+\end{table}
+

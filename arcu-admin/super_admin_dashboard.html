@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARCU – Super Admin</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .sa-header { background: linear-gradient(135deg, #1A237E, #283593); color: white; padding: 20px 28px; display: flex; align-items: center; justify-content: space-between; }
+    .sa-header h1 { font-size: 20px; margin: 0; }
+    .sa-header p { font-size: 12px; opacity: .7; margin: 2px 0 0; }
+    .sa-badge { background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.3); border-radius: 6px; padding: 4px 10px; font-size: 11px; font-weight: 700; letter-spacing: .5px; }
+    .sa-tabs { display: flex; gap: 4px; background: #fff; border-bottom: 2px solid #e2e8f0; padding: 0 24px; }
+    .sa-tab { padding: 14px 20px; font-size: 14px; font-weight: 600; color: #718096; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; transition: all .2s; }
+    .sa-tab.active { color: #1A237E; border-bottom-color: #1A237E; }
+    .sa-tab:hover { color: #1A237E; }
+    .sa-content { padding: 24px; }
+    .role-badge { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+    .role-super_admin { background: #e8eaf6; color: #1A237E; }
+    .role-admin { background: #fce4ec; color: #8B1538; }
+    .role-moderator { background: #e8f5e9; color: #2E7D32; }
+    .role-officer { background: #e0f2f1; color: #00695C; }
+    .role-student { background: #eceff1; color: #455A64; }
+    .user-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #fff; border-radius: 10px; margin-bottom: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+    .user-avatar { width: 40px; height: 40px; border-radius: 50%; background: #e8eaf6; color: #1A237E; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; flex-shrink: 0; }
+    .user-info { flex: 1; }
+    .user-name { font-weight: 600; font-size: 14px; }
+    .user-email { font-size: 12px; color: #718096; }
+    .role-select { padding: 5px 10px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .section-hidden { display: none; }
+    .audit-row { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: #fff; border-radius: 8px; margin-bottom: 6px; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+    .audit-icon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+    .search-bar { width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; margin-bottom: 16px; box-sizing: border-box; }
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .filter-chip { padding: 5px 14px; border-radius: 20px; border: 1px solid #e2e8f0; background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; color: #718096; }
+    .role-disabled { background: #f5f5f5; color: #9e9e9e; }
+    .user-row.disabled-user { opacity: 0.6; border-left: 3px solid #e53e3e; }
+  </style>
+</head>
+<body style="background:#F5F7FA;margin:0;font-family:'Segoe UI',sans-serif;">
+
+<!-- Header -->
+<div class="sa-header">
+  <div>
+    <h1>🛡️ Super Admin Panel</h1>
+    <p>ARCU Connect — Full System Access</p>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <span class="sa-badge">SUPER ADMIN</span>
+    <span id="saName" style="font-size:13px;opacity:.85;"></span>
+    <button onclick="doLogout()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:white;padding:7px 16px;border-radius:6px;cursor:pointer;font-size:13px;">Logout</button>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="sa-tabs">
+  <div class="sa-tab active" onclick="showTab('overview')">📊 Overview</div>
+  <div class="sa-tab" onclick="showTab('users')">👥 Manage Users & Roles</div>
+  <div class="sa-tab" onclick="showTab('clubs')">🎭 Manage Clubs</div>
+  <div class="sa-tab" onclick="showTab('audit')">📋 Audit Log</div>
+  <div class="sa-tab" onclick="showTab('export')">⬇️ Export CSV</div>
+</div>
+
+<!-- Content -->
+<div class="sa-content">
+
+  <!-- OVERVIEW -->
+  <div id="tab-overview">
+    <div class="stats-grid" id="saStats"></div>
+    <div style="margin-top:24px;">
+      <h3 style="margin-bottom:12px;">Users by Role</h3>
+      <div id="roleBreakdown"></div>
+    </div>
+  </div>
+
+  <!-- USERS -->
+  <div id="tab-users" class="section-hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+      <input class="search-bar" id="userSearch" placeholder="Search by name or email..." oninput="filterUsers()" style="margin:0;flex:1;min-width:200px;" />
+      <button class="btn btn-primary" style="padding:9px 18px;font-size:13px;white-space:nowrap;" onclick="openBroadcast()">📣 Message All Students</button>
+    </div>
+    <div class="filter-row" id="roleFilters"></div>
+    <div id="usersList"></div>
+  </div>
+
+  <!-- CLUBS -->
+  <div id="tab-clubs" class="section-hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <h3 style="margin:0;">All Clubs</h3>
+      <button class="btn btn-primary" onclick="showCreateClub()">+ New Club</button>
+    </div>
+    <div id="clubsList"></div>
+  </div>
+
+  <!-- AUDIT -->
+  <div id="tab-audit" class="section-hidden">
+    <h3 style="margin-bottom:16px;">Audit Log</h3>
+    <div id="auditList"></div>
+  </div>
+
+  <!-- EXPORT CSV -->
+  <div id="tab-export" class="section-hidden">
+    <h3 style="margin-bottom:20px;">Export Data as CSV</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;">
+      <div style="background:#fff;border-radius:12px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.06);text-align:center;">
+        <div style="font-size:36px;margin-bottom:10px;">👥</div>
+        <div style="font-weight:700;margin-bottom:6px;">All Students</div>
+        <div style="font-size:12px;color:#718096;margin-bottom:14px;">Name, email, student number, grade, phone</div>
+        <button class="btn btn-primary" style="width:100%;" onclick="exportStudents()">⬇️ Download</button>
+      </div>
+      <div style="background:#fff;border-radius:12px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.06);text-align:center;">
+        <div style="font-size:36px;margin-bottom:10px;">📋</div>
+        <div style="font-weight:700;margin-bottom:6px;">All Applications</div>
+        <div style="font-size:12px;color:#718096;margin-bottom:14px;">All applicants with status (pending/approved/rejected)</div>
+        <button class="btn btn-primary" style="width:100%;" onclick="exportApplications('all')">⬇️ Download All</button>
+      </div>
+      <div style="background:#fff;border-radius:12px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.06);text-align:center;">
+        <div style="font-size:36px;margin-bottom:10px;">✅</div>
+        <div style="font-weight:700;margin-bottom:6px;">Accepted Applicants</div>
+        <div style="font-size:12px;color:#718096;margin-bottom:14px;">Only approved/accepted applications</div>
+        <button class="btn btn-primary" style="width:100%;" onclick="exportApplications('approved')">⬇️ Download</button>
+      </div>
+      <div style="background:#fff;border-radius:12px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.06);text-align:center;">
+        <div style="font-size:36px;margin-bottom:10px;">❌</div>
+        <div style="font-weight:700;margin-bottom:6px;">Rejected Applicants</div>
+        <div style="font-size:12px;color:#718096;margin-bottom:14px;">Only rejected applications</div>
+        <button class="btn btn-primary" style="width:100%;" onclick="exportApplications('rejected')">⬇️ Download</button>
+      </div>
+      <div style="background:#fff;border-radius:12px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.06);text-align:center;">
+        <div style="font-size:36px;margin-bottom:10px;">⏳</div>
+        <div style="font-weight:700;margin-bottom:6px;">Pending Applicants</div>
+        <div style="font-size:12px;color:#718096;margin-bottom:14px;">Only pending applications</div>
+        <button class="btn btn-primary" style="width:100%;" onclick="exportApplications('pending')">⬇️ Download</button>
+      </div>
+      <div style="background:#fff;border-radius:12px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.06);text-align:center;">
+        <div style="font-size:36px;margin-bottom:10px;">🎭</div>
+        <div style="font-weight:700;margin-bottom:6px;">All Clubs</div>
+        <div style="font-size:12px;color:#718096;margin-bottom:14px;">Club names, types, member counts</div>
+        <button class="btn btn-primary" style="width:100%;" onclick="exportClubs()">⬇️ Download</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<!-- Send Message Modal -->
+<div id="msgModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:16px;padding:28px;width:100%;max-width:480px;box-shadow:0 20px 60px rgba(0,0,0,.2);">
+    <h3 id="msgModalTitle" style="margin:0 0 6px;font-size:18px;">📩 Send Message</h3>
+    <p id="msgModalSubtitle" style="color:#718096;font-size:13px;margin:0 0 20px;">This will pop up on the student's phone screen.</p>
+    <input type="text" id="msgTitle" placeholder="Notification title" style="width:100%;padding:10px 12px;border:1.5px solid #E2E8F0;border-radius:10px;font-size:14px;margin-bottom:12px;box-sizing:border-box;" />
+    <textarea id="msgBody" rows="4" placeholder="Type your message here..." style="width:100%;padding:12px;border:1.5px solid #E2E8F0;border-radius:10px;font-size:14px;resize:vertical;box-sizing:border-box;"></textarea>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
+      <button onclick="closeMsgModal()" style="padding:9px 18px;border:1.5px solid #E2E8F0;border-radius:8px;background:#fff;cursor:pointer;font-size:14px;">Cancel</button>
+      <button id="sendMsgBtn" onclick="sendMsg()" style="padding:9px 18px;background:#1A237E;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;">📤 Send Now</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { requireSuperAdmin, logout } from "./js/auth.js";
+  import { db } from "./js/firebase-config.js";
+  import { auth } from "./js/firebase-config.js";
+  import {
+    collection, getDocs, doc, updateDoc, addDoc, deleteDoc,
+    query, orderBy, limit, serverTimestamp, onSnapshot, where
+  } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+  import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-functions.js";
+  import { sendPushToUser, sendPushToAllStudents } from "./js/onesignal.js";
+
+  window.doLogout = logout;
+
+  let allUsers = [];
+  let currentRoleFilter = "all";
+  let targetUserId = null;
+  let isBroadcast = false;
+
+  window.openBroadcast = () => {
+    isBroadcast = true; targetUserId = null;
+    document.getElementById("msgModalTitle").textContent = "📣 Broadcast to All Students";
+    document.getElementById("msgModalSubtitle").textContent = "This will send a pop-up notification to ALL students.";
+    document.getElementById("msgTitle").value = "";
+    document.getElementById("msgBody").value = "";
+    document.getElementById("msgModal").style.display = "flex";
+  };
+
+  window.openSendMsg = (userId, userName) => {
+    isBroadcast = false; targetUserId = userId;
+    document.getElementById("msgModalTitle").textContent = `📩 Message to ${userName}`;
+    document.getElementById("msgModalSubtitle").textContent = "This will pop up on their phone screen immediately.";
+    document.getElementById("msgTitle").value = "";
+    document.getElementById("msgBody").value = "";
+    document.getElementById("msgModal").style.display = "flex";
+  };
+
+  window.closeMsgModal = () => {
+    document.getElementById("msgModal").style.display = "none";
+  };
+
+  window.sendMsg = async () => {
+    const title = document.getElementById("msgTitle").value.trim();
+    const body = document.getElementById("msgBody").value.trim();
+    if (!title || !body) { showToast("Please fill in both title and message"); return; }
+    const btn = document.getElementById("sendMsgBtn");
+    btn.textContent = "Sending..."; btn.disabled = true;
+    let success = false;
+    if (isBroadcast) {
+      success = await sendPushToAllStudents(title, body);
+    } else {
+      success = await sendPushToUser(targetUserId, title, body);
+    }
+    btn.textContent = "📤 Send Now"; btn.disabled = false;
+    closeMsgModal();
+    showToast(success ? "Notification sent! ✅" : "Sent (check OneSignal for delivery)");
+  };
+
+  requireSuperAdmin(async (user, userData) => {
+    window._currentUid = user.uid;
+    document.getElementById("saName").textContent = userData?.fullName || user.email;
+    loadOverview();
+    loadUsers();
+    loadClubs();
+    loadAudit();
+  });
+
+  // ── OVERVIEW ──────────────────────────────────────────────
+  async function loadOverview() {
+    const [apps, clubs, users] = await Promise.all([
+      getDocs(collection(db, "applications")),
+      getDocs(collection(db, "clubs")),
+      getDocs(collection(db, "users")),
+    ]);
+    const pending = apps.docs.filter(d => d.data().status === "pending").length;
+
+    document.getElementById("saStats").innerHTML = `
+      <div class="stat-card"><div class="stat-icon" style="background:#e8eaf6;color:#1A237E;">👥</div><div class="stat-value">${users.docs.length}</div><div class="stat-label">Total Users</div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:#e8f5e9;color:#2E7D32;">🎭</div><div class="stat-value">${clubs.docs.length}</div><div class="stat-label">Total Clubs</div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:#fff3e0;color:#E65100;">📋</div><div class="stat-value">${apps.docs.length}</div><div class="stat-label">Applications</div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:#fce4ec;color:#8B1538;">⏳</div><div class="stat-value">${pending}</div><div class="stat-label">Pending</div></div>
+    `;
+
+    // Role breakdown
+    const counts = {};
+    users.docs.forEach(d => {
+      const r = d.data().role || "student";
+      counts[r] = (counts[r] || 0) + 1;
+    });
+    const roles = ["super_admin","admin","moderator","officer","student"];
+    const icons = { super_admin:"🛡️", admin:"⚙️", moderator:"🔧", officer:"🎖️", student:"🎓" };
+    document.getElementById("roleBreakdown").innerHTML = roles.map(r => `
+      <div style="display:flex;align-items:center;gap:12px;padding:10px 16px;background:#fff;border-radius:8px;margin-bottom:6px;box-shadow:0 1px 3px rgba(0,0,0,.05);">
+        <span style="font-size:18px;">${icons[r]}</span>
+        <span style="flex:1;font-weight:600;font-size:13px;">${r.replace("_"," ").toUpperCase()}</span>
+        <span class="role-badge role-${r}">${counts[r] || 0}</span>
+      </div>
+    `).join("");
+  }
+
+  // ── USERS ─────────────────────────────────────────────────
+  async function loadUsers() {
+    const snap = await getDocs(collection(db, "users"));
+    allUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+    const roles = ["all","student","officer","moderator","admin","super_admin"];
+    document.getElementById("roleFilters").innerHTML = roles.map(r => `
+      <div class="filter-chip ${r==="all"?"active":""}" onclick="setRoleFilter('${r}')" id="chip-${r}">
+        ${r === "all" ? "All" : r.replace("_"," ").toUpperCase()}
+      </div>
+    `).join("");
+
+    renderUsers();
+  }
+
+  window.filterUsers = function() { renderUsers(); };
+
+  window.setRoleFilter = function(role) {
+    currentRoleFilter = role;
+    document.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+    document.getElementById("chip-" + role)?.classList.add("active");
+    renderUsers();
+  };
+
+  function renderUsers() {
+    const q = document.getElementById("userSearch")?.value.toLowerCase() || "";
+    let list = allUsers;
+    if (currentRoleFilter !== "all") list = list.filter(u => u.role === currentRoleFilter);
+    if (q) list = list.filter(u => (u.fullName||"").toLowerCase().includes(q) || (u.email||"").toLowerCase().includes(q));
+
+    const currentUid = window._currentUid;
+    document.getElementById("usersList").innerHTML = list.map(u => `
+      <div class="user-row${u.disabled ? ' disabled-user' : ''}" id="urow-${u.id}">
+        <div class="user-avatar">${(u.fullName||"U")[0].toUpperCase()}</div>
+        <div class="user-info">
+          <div class="user-name">${u.fullName || "Unknown"} ${u.id === currentUid ? '<span style="color:#718096;font-size:11px;">(You)</span>' : ""}${u.disabled ? ' <span style="background:#fce4ec;color:#c62828;font-size:10px;padding:2px 6px;border-radius:4px;font-weight:700;">DISABLED</span>' : ""}</div>
+          <div class="user-email">${u.email || ""} ${u.studentNumber ? "· " + u.studentNumber : ""}${u.assignedClub ? ' · <strong>' + u.assignedClub + '</strong>' : ""}</div>
+        </div>
+        <span class="role-badge role-${u.disabled ? 'disabled' : (u.role||'student')}">${u.disabled ? 'DISABLED' : (u.role||"student").replace("_"," ").toUpperCase()}</span>
+        ${u.id !== currentUid ? `
+        <button data-uid="${u.id}" data-name="${(u.fullName||'User').replace(/"/g,'&quot;')}" class="msg-btn"
+          style="padding:5px 10px;background:#1A237E;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:11px;font-weight:600;margin-right:4px;">📩 Msg</button>
+        <select class="role-select" data-uid="${u.id}" data-name="${(u.fullName||'').replace(/"/g,'&quot;')}" ${u.disabled ? 'disabled' : ''}>
+          <option value="student" ${(u.role||"student")==="student"?"selected":""}>Student</option>
+          <option value="officer" ${u.role==="officer"?"selected":""}>Officer</option>
+          <option value="moderator" ${u.role==="moderator"?"selected":""}>Moderator</option>
+          <option value="admin" ${u.role==="admin"?"selected":""}>Admin</option>
+          <option value="super_admin" ${u.role==="super_admin"?"selected":""}>Super Admin</option>
+        </select>
+        <button data-uid="${u.id}" data-name="${(u.fullName||'User').replace(/"/g,'&quot;')}" data-disabled="${u.disabled ? '1' : '0'}" class="remove-btn"
+          style="padding:5px 10px;background:#fce4ec;color:#c62828;border:none;border-radius:6px;cursor:pointer;font-size:14px;margin-left:4px;" title="Remove / Disable account">🗑️</button>
+        ` : ""}
+      </div>
+    `).join("") || '<div class="empty-state"><div class="empty-icon">👥</div><p>No users found</p></div>';
+
+    // Attach event listeners after rendering
+    document.querySelectorAll(".msg-btn").forEach(btn => {
+      btn.addEventListener("click", () => openSendMsg(btn.dataset.uid, btn.dataset.name));
+    });
+    document.querySelectorAll(".role-select").forEach(sel => {
+      sel.addEventListener("change", () => {
+        const uid = sel.dataset.uid;
+        const name = sel.dataset.name;
+        const currentUser = allUsers.find(u => u.id === uid);
+        const oldRole = currentUser?.role || "student";
+        const newRole = sel.value;
+        if (oldRole !== newRole) {
+          changeRole(uid, name, oldRole, newRole);
+        } else {
+          sel.value = oldRole; // reset if same
+        }
+      });
+    });
+    document.querySelectorAll(".remove-btn").forEach(btn => {
+      btn.addEventListener("click", () => showRemoveModal(btn.dataset.uid, btn.dataset.name, btn.dataset.disabled === "1"));
+    });
+  }
+
+  // ── REMOVE / DISABLE USER ─────────────────────────────────
+  function showRemoveModal(userId, userName, isDisabled) {
+    document.getElementById("removeUserModal")?.remove();
+
+    const modalHtml = `
+      <div id="removeUserModal" style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;display:flex;align-items:center;justify-content:center;">
+        <div style="background:#fff;border-radius:16px;padding:28px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.2);">
+          <h3 style="margin:0 0 8px;color:#c62828;">⚠️ Manage Account</h3>
+          <p style="color:#718096;font-size:13px;margin:0 0 20px;">
+            What do you want to do with <strong>${userName}</strong>?
+          </p>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;">
+            ${isDisabled ? `
+            <button id="enableUserBtn" style="padding:12px 16px;background:#e8f5e9;color:#2E7D32;border:1.5px solid #a5d6a7;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;text-align:left;">
+              ✅ Re-enable Account
+              <div style="font-size:11px;font-weight:400;color:#4CAF50;margin-top:2px;">Allow this user to log in again</div>
+            </button>
+            ` : `
+            <button id="disableUserBtn" style="padding:12px 16px;background:#fff3e0;color:#E65100;border:1.5px solid #ffcc80;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;text-align:left;">
+              🚫 Disable Account
+              <div style="font-size:11px;font-weight:400;color:#FF9800;margin-top:2px;">Block login but keep all data</div>
+            </button>
+            `}
+            <button id="deleteUserBtn" style="padding:12px 16px;background:#fce4ec;color:#c62828;border:1.5px solid #ef9a9a;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;text-align:left;">
+              🗑️ Delete Account Data
+              <div style="font-size:11px;font-weight:400;color:#e57373;margin-top:2px;">Remove from Firestore (cannot be undone)</div>
+            </button>
+          </div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button id="cancelRemoveBtn" style="padding:9px 18px;border:1.5px solid #e2e8f0;border-radius:8px;background:#fff;cursor:pointer;font-size:14px;">Cancel</button>
+          </div>
+        </div>
+      </div>`;
+    document.body.insertAdjacentHTML("beforeend", modalHtml);
+
+    document.getElementById("cancelRemoveBtn").addEventListener("click", () => {
+      document.getElementById("removeUserModal").remove();
+    });
+
+    if (isDisabled) {
+      document.getElementById("enableUserBtn").addEventListener("click", async () => {
+        document.getElementById("removeUserModal").remove();
+        await _setUserDisabled(userId, userName, false);
+      });
+    } else {
+      document.getElementById("disableUserBtn").addEventListener("click", async () => {
+        document.getElementById("removeUserModal").remove();
+        await _setUserDisabled(userId, userName, true);
+      });
+    }
+
+    document.getElementById("deleteUserBtn").addEventListener("click", async () => {
+      document.getElementById("removeUserModal").remove();
+      if (!confirm(`Permanently delete ${userName}'s data from Firestore? This cannot be undone.`)) return;
+      await _deleteUserData(userId, userName);
+    });
+  }
+
+  async function _setUserDisabled(userId, userName, disabled) {
+    try {
+      await updateDoc(doc(db, "users", userId), {
+        disabled: disabled,
+        disabledAt: disabled ? serverTimestamp() : null,
+        disabledBy: window._currentUid,
+      });
+      await addDoc(collection(db, "audit_logs"), {
+        action: disabled ? "account_disabled" : "account_enabled",
+        targetUserId: userId,
+        targetUserName: userName,
+        timestamp: serverTimestamp(),
+        changedBy: window._currentUid || "unknown",
+      });
+      const user = allUsers.find(u => u.id === userId);
+      if (user) user.disabled = disabled;
+      renderUsers();
+      showToast(disabled ? `🚫 ${userName} disabled` : `✅ ${userName} re-enabled`);
+    } catch (e) {
+      showToast("Error: " + e.message);
+    }
+  }
+
+  async function _deleteUserData(userId, userName) {
+    try {
+      // Call Cloud Function to delete both Auth account AND Firestore doc
+      const functions = getFunctions();
+      const deleteUserAccount = httpsCallable(functions, 'deleteUserAccount');
+      const result = await deleteUserAccount({ uid: userId });
+
+      if (result.data.success) {
+        await addDoc(collection(db, "audit_logs"), {
+          action: "account_deleted",
+          targetUserId: userId,
+          targetUserName: userName,
+          timestamp: serverTimestamp(),
+          changedBy: window._currentUid || "unknown",
+        });
+        allUsers = allUsers.filter(u => u.id !== userId);
+        renderUsers();
+        loadOverview();
+        showToast(`🗑️ ${userName}'s account fully deleted`);
+      }
+    } catch (e) {
+      // If Cloud Function not deployed yet, fall back to Firestore-only delete
+      if (e.code === 'functions/not-found' || e.message?.includes('not found')) {
+        try {
+          await deleteDoc(doc(db, "users", userId));
+          allUsers = allUsers.filter(u => u.id !== userId);
+          renderUsers();
+          loadOverview();
+          showToast(`🗑️ ${userName}'s data deleted (Auth account may still exist — deploy Cloud Function to fully delete)`);
+        } catch (err) {
+          showToast("Error: " + err.message);
+        }
+      } else {
+        showToast("Error: " + e.message);
+      }
+    }
+  }
+
+  async function changeRole(userId, userName, oldRole, newRole) {
+    if (oldRole === newRole) return;
+
+    if (newRole === "admin" || newRole === "moderator" || newRole === "officer") {
+      const clubsSnap = await getDocs(collection(db, "clubs"));
+      if (clubsSnap.docs.length === 0) {
+        alert("No clubs exist yet. Create a club first.");
+        renderUsers(); return;
+      }
+
+      // Build a lookup map: selectValue -> { id, name }
+      const clubMap = {};
+      const clubOptions = clubsSnap.docs.map((d, i) => {
+        const key = "club_" + i;
+        clubMap[key] = { id: d.id, name: d.data().name || "Unnamed" };
+        return `<option value="${key}">${d.data().name || "Unnamed"}</option>`;
+      }).join("");
+
+      // Remove any stale modal first
+      document.getElementById("clubAssignModal")?.remove();
+
+      const modalHtml = `
+        <div id="clubAssignModal" style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;display:flex;align-items:center;justify-content:center;">
+          <div style="background:#fff;border-radius:16px;padding:28px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.2);">
+            <h3 style="margin:0 0 8px;">Assign Club</h3>
+            <p style="color:#718096;font-size:13px;margin:0 0 20px;">
+              Assign <strong>${userName}</strong> as <strong>${newRole.toUpperCase()}</strong> for which club?
+            </p>
+            <select id="clubAssignSelect" style="width:100%;padding:10px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:14px;margin-bottom:16px;">
+              ${clubOptions}
+            </select>
+            <div style="display:flex;gap:10px;justify-content:flex-end;">
+              <button id="cancelClubAssign" style="padding:9px 18px;border:1.5px solid #e2e8f0;border-radius:8px;background:#fff;cursor:pointer;font-size:14px;">Cancel</button>
+              <button id="confirmClubAssign" style="padding:9px 18px;background:#1A237E;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;">Confirm</button>
+            </div>
+          </div>
+        </div>`;
+      document.body.insertAdjacentHTML("beforeend", modalHtml);
+
+      document.getElementById("cancelClubAssign").addEventListener("click", () => {
+        document.getElementById("clubAssignModal").remove();
+        renderUsers(); // reset dropdown back to old role
+      });
+
+      document.getElementById("confirmClubAssign").addEventListener("click", async () => {
+        const key = document.getElementById("clubAssignSelect").value;
+        const club = clubMap[key];
+        document.getElementById("clubAssignModal").remove();
+        if (!club) { showToast("Please select a club"); renderUsers(); return; }
+        await _applyRoleChange(userId, userName, oldRole, newRole, club.id, club.name);
+      });
+      return;
+    }
+
+    await _applyRoleChange(userId, userName, oldRole, newRole, null, null);
+  }
+
+  async function _applyRoleChange(userId, userName, oldRole, newRole, assignedClubId, assignedClub) {
+    try {
+      const updateData = {
+        role: newRole,
+        roleAssignedAt: serverTimestamp(),
+        assignedClub: assignedClub || null,
+        assignedClubId: assignedClubId || null,
+      };
+      await updateDoc(doc(db, "users", userId), updateData);
+      await addDoc(collection(db, "audit_logs"), {
+        action: "role_change", targetUserId: userId, targetUserName: userName,
+        oldRole, newRole, assignedClub: assignedClub || null, timestamp: serverTimestamp(),
+        changedBy: window._currentUid || "unknown"
+      });
+      // Update local cache
+      const user = allUsers.find(u => u.id === userId);
+      if (user) {
+        user.role = newRole;
+        user.assignedClub = assignedClub || null;
+        user.assignedClubId = assignedClubId || null;
+      }
+      renderUsers();
+      loadOverview();
+      showToast(`✅ ${userName} → ${newRole.toUpperCase()}${assignedClub ? " (" + assignedClub + ")" : ""}`);
+    } catch (e) {
+      showToast("Error saving: " + e.message);
+      await loadUsers();
+    }
+  }
+
+  // ── CLUBS ─────────────────────────────────────────────────
+  async function loadClubs() {
+    const snap = await getDocs(collection(db, "clubs"));
+    document.getElementById("clubsList").innerHTML = snap.docs.map(d => {
+      const c = d.data();
+      const imgHtml = c.imageUrl
+        ? `<img src="${c.imageUrl}" style="width:56px;height:56px;border-radius:10px;object-fit:cover;flex-shrink:0;" />`
+        : `<div style="width:56px;height:56px;border-radius:10px;background:#e8eaf6;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">🎭</div>`;
+      return `
+        <div style="background:#fff;border-radius:12px;padding:16px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.06);display:flex;align-items:center;gap:14px;">
+          ${imgHtml}
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:700;font-size:15px;">${c.name||"Unnamed"}</div>
+            <div style="font-size:12px;color:#718096;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.description||"No description"}</div>
+            <div style="font-size:11px;color:#a0aec0;margin-top:2px;">${c.memberCount||0} members</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button onclick="editClub('${d.id}')" style="background:#e8eaf6;color:#1A237E;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;">✏️ Edit</button>
+            <button onclick="deleteClub('${d.id}','${(c.name||"").replace(/'/g,"\\'")}','${c.imageUrl||""}')" style="background:#fce4ec;color:#8B1538;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;">🗑 Delete</button>
+          </div>
+        </div>
+      `;
+    }).join("") || '<div class="empty-state"><div class="empty-icon">🎭</div><p>No clubs yet</p></div>';
+  }
+
+  // Open create/edit club modal
+  window.showCreateClub = function() { openClubModal(null); };
+
+  window.editClub = async function(clubId) {
+    const snap = await getDocs(collection(db, "clubs"));
+    const clubDoc = snap.docs.find(d => d.id === clubId);
+    if (!clubDoc) return;
+    openClubModal(clubId, clubDoc.data());
+  };
+
+  function openClubModal(clubId, existing = null) {
+    document.getElementById("clubModal")?.remove();
+
+    const isEdit = !!clubId;
+    const modalHtml = `
+      <div id="clubModal" style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;">
+        <div style="background:#fff;border-radius:20px;padding:28px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+            <h3 style="margin:0;font-size:18px;">${isEdit ? "✏️ Edit Club" : "➕ New Club"}</h3>
+            <button onclick="document.getElementById('clubModal').remove()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#718096;">✕</button>
+          </div>
+
+          <!-- Image preview & upload -->
+          <div style="text-align:center;margin-bottom:20px;">
+            <div id="clubImgPreview" style="width:100px;height:100px;border-radius:16px;background:#e8eaf6;display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto 10px;overflow:hidden;">
+              ${existing?.imageUrl ? `<img src="${existing.imageUrl}" style="width:100%;height:100%;object-fit:cover;" />` : "🎭"}
+            </div>
+            <label style="display:inline-block;padding:8px 16px;background:#e8eaf6;color:#1A237E;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;">
+              📷 ${existing?.imageUrl ? "Change Photo" : "Upload Club Photo"}
+              <input type="file" id="clubImgInput" accept="image/*" style="display:none;" onchange="previewClubImg(this)" />
+            </label>
+            <div id="clubImgStatus" style="font-size:11px;color:#718096;margin-top:6px;"></div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <label style="font-size:13px;font-weight:600;color:#2D3748;display:block;margin-bottom:6px;">Club Name *</label>
+            <input id="clubNameInput" type="text" value="${existing?.name||""}" placeholder="e.g. LGDC" style="width:100%;padding:10px 14px;border:1.5px solid #e2e8f0;border-radius:10px;font-size:14px;box-sizing:border-box;" />
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <label style="font-size:13px;font-weight:600;color:#2D3748;display:block;margin-bottom:6px;">Description</label>
+            <textarea id="clubDescInput" rows="3" placeholder="What is this club about?" style="width:100%;padding:10px 14px;border:1.5px solid #e2e8f0;border-radius:10px;font-size:14px;resize:vertical;box-sizing:border-box;font-family:inherit;">${existing?.description||""}</textarea>
+          </div>
+
+          <div style="margin-bottom:20px;">
+            <label style="font-size:13px;font-weight:600;color:#2D3748;display:block;margin-bottom:6px;">Club Type</label>
+            <select id="clubTypeInput" style="width:100%;padding:10px 14px;border:1.5px solid #e2e8f0;border-radius:10px;font-size:14px;box-sizing:border-box;">
+              <option value="" ${!existing?.clubType?"selected":""}>— Select type —</option>
+              <option value="dance" ${existing?.clubType==="dance"?"selected":""}>💃 Dance</option>
+              <option value="vocal" ${existing?.clubType==="vocal"?"selected":""}>🎤 Vocal / Choir</option>
+              <option value="music" ${existing?.clubType==="music"?"selected":""}>🎸 Music / Instruments</option>
+              <option value="fashion" ${existing?.clubType==="fashion"?"selected":""}>👗 Fashion</option>
+              <option value="arts" ${existing?.clubType==="arts"?"selected":""}>🎨 Visual Arts</option>
+              <option value="theater" ${existing?.clubType==="theater"?"selected":""}>🎭 Theater / Drama</option>
+            </select>
+          </div>
+
+          <div style="display:flex;gap:10px;justify-content:flex-end;">
+            <button onclick="document.getElementById('clubModal').remove()" style="padding:10px 20px;border:1.5px solid #e2e8f0;border-radius:10px;background:#fff;cursor:pointer;font-size:14px;">Cancel</button>
+            <button id="saveClubBtn" onclick="saveClub('${clubId||""}')" style="padding:10px 20px;background:#1A237E;color:#fff;border:none;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;">${isEdit ? "Save Changes" : "Create Club"}</button>
+          </div>
+        </div>
+      </div>`;
+    document.body.insertAdjacentHTML("beforeend", modalHtml);
+  }
+
+  // Preview selected image
+  window.previewClubImg = function(input) {
+    if (!input.files?.[0]) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById("clubImgPreview").innerHTML =
+        `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;" />`;
+    };
+    reader.readAsDataURL(input.files[0]);
+  };
+
+  // Save club (create or update)
+  window.saveClub = async function(clubId) {
+    const name = document.getElementById("clubNameInput").value.trim();
+    if (!name) { showToast("Club name is required"); return; }
+
+    const desc = document.getElementById("clubDescInput").value.trim();
+    const clubType = document.getElementById("clubTypeInput").value;
+    const imgFile = document.getElementById("clubImgInput").files?.[0];
+
+    const btn = document.getElementById("saveClubBtn");
+    btn.textContent = "Saving..."; btn.disabled = true;
+
+    let imageUrl = null;
+
+    // Upload image to Cloudinary if a new file was selected
+    if (imgFile) {
+      document.getElementById("clubImgStatus").textContent = "Uploading image...";
+      const formData = new FormData();
+      formData.append("file", imgFile);
+      formData.append("upload_preset", "Arcu Connect");
+      formData.append("folder", "arcu_clubs");
+
+      try {
+        const res = await fetch("https://api.cloudinary.com/v1_1/dqulbfuch/image/upload", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await res.json();
+        if (data.secure_url) {
+          imageUrl = data.secure_url;
+          document.getElementById("clubImgStatus").textContent = "Image uploaded ✅";
+        } else {
+          document.getElementById("clubImgStatus").textContent = "Image upload failed — saving without image";
+        }
+      } catch (e) {
+        document.getElementById("clubImgStatus").textContent = "Upload error: " + e.message;
+      }
+    }
+
+    const clubData = {
+      name,
+      description: desc,
+      clubType: clubType || null,
+      updatedAt: serverTimestamp(),
+    };
+    if (imageUrl) clubData.imageUrl = imageUrl;
+
+    try {
+      if (clubId) {
+        await updateDoc(doc(db, "clubs", clubId), clubData);
+        showToast("Club updated ✅");
+      } else {
+        clubData.createdAt = serverTimestamp();
+        clubData.memberCount = 0;
+        clubData.officers = [];
+        clubData.moderators = [];
+        await addDoc(collection(db, "clubs"), clubData);
+        showToast("Club created ✅");
+      }
+      document.getElementById("clubModal").remove();
+      loadClubs();
+      loadOverview();
+    } catch (e) {
+      showToast("Error: " + e.message);
+      btn.textContent = clubId ? "Save Changes" : "Create Club";
+      btn.disabled = false;
+    }
+  };
+
+  window.deleteClub = function(clubId, clubName) {
+    if (!confirm(`Delete "${clubName}"? This cannot be undone.`)) return;
+    deleteDoc(doc(db, "clubs", clubId)).then(() => { showToast("Club deleted"); loadClubs(); loadOverview(); });
+  };
+
+  // ── AUDIT ─────────────────────────────────────────────────
+  async function loadAudit() {
+    const snap = await getDocs(query(collection(db, "audit_logs"), orderBy("timestamp","desc"), limit(100)));
+    document.getElementById("auditList").innerHTML = snap.docs.map(d => {
+      const a = d.data();
+      const ts = a.timestamp?.toDate();
+      const timeStr = ts ? `${ts.getDate()}/${ts.getMonth()+1}/${ts.getFullYear()} ${ts.getHours()}:${String(ts.getMinutes()).padStart(2,"0")}` : "–";
+      return `
+        <div class="audit-row">
+          <div class="audit-icon" style="background:#e8eaf6;">⚙️</div>
+          <div style="flex:1;">
+            <div style="font-weight:600;font-size:13px;">${a.targetUserName||""} → ${(a.newRole||"").replace("_"," ").toUpperCase()}</div>
+            <div style="font-size:11px;color:#718096;">from ${(a.oldRole||"").toUpperCase()} · ${timeStr}</div>
+          </div>
+        </div>
+      `;
+    }).join("") || '<div class="empty-state"><div class="empty-icon">📋</div><p>No audit logs yet</p></div>';
+  }
+
+  // ── TABS ──────────────────────────────────────────────────
+  window.showTab = function(tab) {
+    ["overview","users","clubs","audit","export"].forEach(t => {
+      document.getElementById("tab-"+t).classList.toggle("section-hidden", t !== tab);
+    });
+    document.querySelectorAll(".sa-tab").forEach((el, i) => {
+      el.classList.toggle("active", ["overview","users","clubs","audit","export"][i] === tab);
+    });
+  };
+
+  // ── CSV EXPORT ────────────────────────────────────────────
+  function downloadCSV(filename, rows) {
+    const csv = rows.map(r => r.map(cell => `"${String(cell||"").replace(/"/g,'""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  window.exportStudents = async function() {
+    const snap = await getDocs(query(collection(db, "users"), where("role", "==", "student")));
+    const rows = [["Full Name","Email","Student Number","Grade/Section","Phone","Address","Created At"]];
+    snap.docs.forEach(d => {
+      const u = d.data();
+      rows.push([u.fullName, u.email, u.studentNumber, u.gradeSection, u.phone, u.address, u.createdAt?.toDate?.()?.toLocaleDateString() || ""]);
+    });
+    downloadCSV("students.csv", rows);
+    showToast(`Exported ${snap.docs.length} students`);
+  };
+
+  window.exportApplications = async function(statusFilter) {
+    let q = collection(db, "applications");
+    const snap = statusFilter === "all"
+      ? await getDocs(q)
+      : await getDocs(query(q, where("status", "==", statusFilter)));
+    const rows = [["Full Name","Email","Student Number","Club","Status","Skills","Submitted At"]];
+    snap.docs.forEach(d => {
+      const a = d.data();
+      rows.push([a.fullName, a.email, a.studentNumber, a.clubName, a.status, a.skills, a.createdAt?.toDate?.()?.toLocaleDateString() || ""]);
+    });
+    downloadCSV(`applications_${statusFilter}.csv`, rows);
+    showToast(`Exported ${snap.docs.length} applications`);
+  };
+
+  window.exportClubs = async function() {
+    const snap = await getDocs(collection(db, "clubs"));
+    const rows = [["Club Name","Type","Description","Member Count"]];
+    snap.docs.forEach(d => {
+      const c = d.data();
+      rows.push([c.name, c.clubType, c.description, c.memberCount || 0]);
+    });
+    downloadCSV("clubs.csv", rows);
+    showToast(`Exported ${snap.docs.length} clubs`);
+  };
+
+  // ── TOAST ─────────────────────────────────────────────────
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.className = "toast show";
+    setTimeout(() => t.className = "toast", 2500);
+  }
+</script>
+</body>
+</html>
